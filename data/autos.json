@@ -3,17 +3,38 @@
     {
       "marca": "Chevrolet",
       "modelo": "Corvette",
-      "imagen": "assets/fotos/corvette.webp"
+      "imagen": "assets/autos/corvette.webp",
+      "proporcion": 2.1632,
+      "luces": [
+        [0.073, 0.4, 0.05, 0],
+        [0.43, 0.485, 0.03, 0.15],
+        [0.513, 0.443, 0.033, 0.27],
+        [0.59, 0.393, 0.033, 0.39],
+        [0.658, 0.345, 0.03, 0.51]
+      ]
     },
     {
       "marca": "Mercedes-AMG",
       "modelo": "G 63",
-      "imagen": "assets/fotos/g63.webp"
+      "imagen": "assets/autos/g63.webp",
+      "proporcion": 1.5759,
+      "luces": [
+        [0.07, 0.462, 0.075],
+        [0.475, 0.467, 0.08],
+        [0.095, 0.35, 0.035],
+        [0.535, 0.345, 0.035]
+      ]
     },
     {
       "marca": "BMW",
       "modelo": "Serie 4",
-      "imagen": "assets/fotos/bmw.webp"
+      "imagen": "assets/autos/bmw.webp",
+      "proporcion": 2.5624,
+      "luces": [
+        [0.04, 0.425, 0.045],
+        [0.33, 0.49, 0.07],
+        [0.33, 0.75, 0.035]
+      ]
     }
   ],
   "vendidos": [

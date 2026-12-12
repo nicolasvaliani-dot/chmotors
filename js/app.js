@@ -70,7 +70,16 @@
   }
 
   function carMarkup(auto) {
-    return auto.imagen ? `<img src="${auto.imagen}" alt="${auto.marca} ${auto.modelo}" draggable="false"/>` : carSVG(auto);
+    if (!auto.imagen) return carSVG(auto);
+    const img = esc(auto.imagen);
+    // Luces: cada una [x, y, tamaño] como fracción del ancho/alto de la foto recortada
+    const lamps = (auto.luces || []).map(([x, y, t, d], i) => `<i class="lamp" style="left:${x * 100}%;top:${y * 100}%;width:${t * 220}%;--d:${d ?? i * .06}s"></i>`).join("");
+    const open = auto.abierto ? `<img class="car-open" src="${esc(auto.abierto)}" alt="" draggable="false"/>` : "";
+    return `<div class="car-body" style="--r:${Number(auto.proporcion) || 2.13}">
+      <img class="car-img" src="${img}" alt="${esc(auto.marca)} ${esc(auto.modelo)}" draggable="false"/>${open}
+      <span class="sweep" style="-webkit-mask-image:url(${img});mask-image:url(${img})"></span>
+      <span class="lamps" style="-webkit-mask-image:url(${img});mask-image:url(${img})">${lamps}</span>
+    </div>`;
   }
 
   const fmtKm = n => (Number(n) || 0).toLocaleString("es-AR") + " km";
@@ -178,40 +187,52 @@
   }
   function pauseAuto() { clearTimeout(autoT); barAnim?.cancel(); }
 
+  /* Al llegar: se prenden las luces, pasa un reflejo y (si hay foto) se abre */
+  function arrive(car) {
+    if (reduce) return;
+    car.classList.add("lit");
+    if (car.querySelector(".car-open")) {
+      setTimeout(() => car.classList.add("open"), 1500);
+      setTimeout(() => car.classList.remove("open"), 4200);
+    }
+  }
+
   function go(to, dir, fromPx = 0) {
     if (busy || !autos.length) return;
     to = (to + autos.length) % autos.length;
-    if (to === idx) return;
+    if (to === idx && !fromPx) return;
     if (!dir) dir = to > idx ? 1 : -1;
     busy = true;
     pauseAuto();
     stage.classList.add("swapping", "moving");
 
-    const dur = reduce ? 1 : 1300;
-    const ease = "cubic-bezier(.76,0,.24,1)";
-    const w = carsEl.offsetWidth;
+    // Los dos autos se mueven juntos, como un paneo de cámara: nunca se pisan
+    const W = innerWidth * 1.1 + carsEl.offsetWidth * .5;
+    const dur = reduce ? 1 : 1400;
+    const o = { duration: dur, easing: "cubic-bezier(.76,0,.24,1)", fill: "forwards" };
     const old = carEl;
     old.style.transform = "";
-    old.animate([{ transform: `translate3d(${fromPx}px,0,0)` }, { transform: `translate3d(${-dir * w * .22}px,0,0)` }], { duration: dur, easing: ease, fill: "forwards" });
+    old.classList.remove("lit", "open");
+    old.animate([{ transform: `translate3d(${fromPx}px,0,0)` }, { transform: `translate3d(${-dir * W}px,0,0)` }], o).onfinish = () => old.remove();
     exitTitle(dir);
 
     idx = to;
     const a = autos[idx];
     const neo = makeCar(a);
     carEl = neo;
-    const from = dir > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
-    const inAnim = neo.animate([{ clipPath: from }, { clipPath: "inset(0 0 0 0)" }], { duration: dur, easing: ease });
-    neo.firstElementChild?.animate([{ transform: `scale(1.16) translate3d(${dir * 4}%,0,0)` }, { transform: "none" }], { duration: dur * 1.35, easing: "cubic-bezier(.16,1,.3,1)" });
+    const inAnim = neo.animate([{ transform: `translate3d(${dir * W + fromPx}px,0,0)` }, { transform: "translate3d(0,0,0)" }], o);
 
     setTimeout(() => {
       fillInfo(a);
       setTitle(a, dir);
       stage.classList.remove("swapping");
-    }, reduce ? 0 : 520);
+    }, reduce ? 0 : 600);
 
     inAnim.onfinish = () => {
-      old.remove();
+      inAnim.cancel();
       stage.classList.remove("moving");
+      if (!reduce) settle(neo);
+      arrive(neo);
       busy = false;
       schedule();
     };
@@ -239,7 +260,7 @@
         holding = true; pauseAuto();
       }
       dx = mx;
-      carEl.style.transform = `translate3d(${dx * .3}px,0,0)`;
+      carEl.style.transform = `translate3d(${dx}px,0,0)`;
       $$(".ch", modelEl).forEach(c => { c.style.transition = "transform .25s ease-out"; c.style.transitionDelay = "0s"; c.style.transform = `translateX(${dx * .12}px)`; });
     };
     const up = () => {
@@ -247,7 +268,7 @@
       dragging = false;
       if (!decided) return;
       const v = Math.abs(dx) / (performance.now() - startT);
-      const from = dx * .3;
+      const from = dx;
       holding = false;
       if (Math.abs(dx) > innerWidth * .12 || (Math.abs(dx) > 30 && v > .5)) {
         const d = dx < 0 ? 1 : -1;
@@ -420,7 +441,7 @@
         mouse.sx += (mouse.x - mouse.sx) * .06;
         mouse.sy += (mouse.y - mouse.sy) * .06;
       }
-      L.par.style.transform = `translate3d(${mouse.sx * 10}px, ${mouse.sy * 6 + p * H * .1}px, 0)`;
+      L.par.style.transform = `translate3d(${mouse.sx * 18 - p * innerWidth * .2}px, ${mouse.sy * 8 + p * H * .12}px, 0) scale(${1 - p * .08})`;
       L.title.style.transform = `translate3d(${mouse.sx * -12}px, ${mouse.sy * -6 - p * H * .22}px, 0)`;
       L.title.style.opacity = String(1 - p * 1.3);
       L.mark.style.transform = `translate3d(${mouse.sx * -30}px, ${p * H * -.15}px, 0)`;
@@ -522,11 +543,10 @@
     if (reduce) return;
     // precarga las otras fotos
     autos.slice(1).forEach(x => { if (x.imagen) { const im = new Image(); im.decoding = "async"; im.src = x.imagen; } });
-    const ease = "cubic-bezier(.16,1,.3,1)";
+    const W = innerWidth * 1.1;
     stage.classList.add("moving");
-    const an = carEl.animate([{ clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 1400, delay: 100, easing: "cubic-bezier(.76,0,.24,1)", fill: "backwards" });
-    carEl.firstElementChild?.animate([{ transform: "scale(1.2)" }, { transform: "none" }], { duration: 2000, delay: 100, easing: ease, fill: "backwards" });
-    an.onfinish = () => { stage.classList.remove("moving"); schedule(); };
+    const an = carEl.animate([{ transform: `translate3d(${W}px,0,0)` }, { transform: "translate3d(0,0,0)" }], { duration: 1700, delay: 150, easing: "cubic-bezier(.12,.85,.22,1)", fill: "backwards" });
+    an.onfinish = () => { stage.classList.remove("moving"); settle(carEl); arrive(carEl); schedule(); };
   }
 
   /* ---------- Inicio ---------- */
