@@ -18,3 +18,10 @@ drop policy if exists "fotos subir" on storage.objects;
 create policy "fotos subir" on storage.objects for insert to authenticated with check (bucket_id = 'autos');
 drop policy if exists "fotos borrar" on storage.objects;
 create policy "fotos borrar" on storage.objects for delete to authenticated using (bucket_id = 'autos');
+
+-- Permisos (los proyectos nuevos de Supabase no los dan solos)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.autos to authenticated;
+grant select, insert, update, delete on public.consultas to authenticated;
+grant insert on public.consultas to anon;
+grant usage, select on all sequences in schema public to anon, authenticated;
