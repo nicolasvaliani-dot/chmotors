@@ -107,7 +107,6 @@
   function fillInfo(a) {
     $(".counter .cur").textContent = String(idx + 1).padStart(2, "0");
     $(".counter .tot").textContent = String(autos.length).padStart(2, "0");
-    $(".counter .bar i").style.transform = `scaleX(${(idx + 1) / autos.length})`;
   }
 
   /* Letras: entran desde el lado del que viene el auto, una por una */
@@ -123,7 +122,6 @@
       c.style.transition = "none";
       c.style.transform = `translate(${dir * 90}px, 0) scale(.9)`;
       c.style.opacity = "0";
-      c.style.filter = "blur(10px)";
     });
     void modelEl.offsetWidth;
     brandEl.style.transition = "";
@@ -136,7 +134,6 @@
       c.style.transitionDelay = `${.12 + order * .04}s`;
       c.style.transform = "none";
       c.style.opacity = "1";
-      c.style.filter = "none";
     });
   }
 
@@ -148,11 +145,10 @@
     const n = chars.length;
     chars.forEach((c, i) => {
       const order = dir > 0 ? i : n - 1 - i;
-      c.style.transition = "transform .55s cubic-bezier(.7,0,.84,0), opacity .45s, filter .45s";
+      c.style.transition = "transform .55s cubic-bezier(.7,0,.84,0), opacity .45s";
       c.style.transitionDelay = `${order * .018}s`;
       c.style.transform = `translate(${-dir * 110}px, 0) scale(.9)`;
       c.style.opacity = "0";
-      c.style.filter = "blur(10px)";
     });
   }
 
@@ -170,48 +166,54 @@
     ], { duration: 800, easing: "cubic-bezier(.16,1,.3,1)", composite: "add" });
   }
 
+  /* Pase automático: cada AUTO ms pasa al siguiente auto */
+  const AUTO = 5200;
+  let autoT = 0, barAnim = null, stageVisible = true, holding = false;
+  function schedule() {
+    clearTimeout(autoT);
+    barAnim?.cancel();
+    if (reduce || holding || !stageVisible || document.hidden || autos.length < 2) return;
+    barAnim = $(".counter .bar i").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: AUTO, easing: "linear", fill: "forwards" });
+    autoT = setTimeout(() => go(idx + 1, 1), AUTO);
+  }
+  function pauseAuto() { clearTimeout(autoT); barAnim?.cancel(); }
+
   function go(to, dir, fromPx = 0) {
     if (busy || !autos.length) return;
     to = (to + autos.length) % autos.length;
-    if (to === idx && !fromPx) return;
+    if (to === idx) return;
     if (!dir) dir = to > idx ? 1 : -1;
     busy = true;
-    closeDetail();
+    pauseAuto();
     stage.classList.add("swapping", "moving");
 
-    // Los dos autos se mueven juntos, como un paneo de cámara: nunca se pisan
-    const W = innerWidth * 1.15 + carsEl.getBoundingClientRect().width * .5;
-    const dur = reduce ? 1 : 1500;
+    const dur = reduce ? 1 : 1300;
     const ease = "cubic-bezier(.76,0,.24,1)";
+    const w = carsEl.offsetWidth;
     const old = carEl;
-    const wheelR = (old.getBoundingClientRect().width || 800) * (50 / 800);
-    const degPerPx = 180 / (Math.PI * wheelR);
-    const o = { duration: dur, easing: ease, fill: "forwards" };
-
-    const outAnim = old.animate([{ transform: `translateX(${fromPx}px)`, filter: "blur(0px)" }, { transform: `translateX(${-dir * W * .5}px)`, filter: "blur(5px)", offset: .5 }, { transform: `translateX(${-dir * W}px)`, filter: "blur(8px)" }], o);
-    rollWheels(old, fromPx * degPerPx, (-dir * W) * degPerPx, o);
-    outAnim.onfinish = () => old.remove();
+    old.style.transform = "";
+    old.animate([{ transform: `translate3d(${fromPx}px,0,0)` }, { transform: `translate3d(${-dir * w * .22}px,0,0)` }], { duration: dur, easing: ease, fill: "forwards" });
     exitTitle(dir);
 
     idx = to;
     const a = autos[idx];
     const neo = makeCar(a);
     carEl = neo;
-    const inAnim = neo.animate([{ transform: `translateX(${dir * W + fromPx}px)`, filter: "blur(8px)" }, { transform: `translateX(${(dir * W + fromPx) * .5}px)`, filter: "blur(5px)", offset: .5 }, { transform: "translateX(0)", filter: "blur(0px)" }], o);
-    rollWheels(neo, (dir * W + fromPx) * degPerPx, 0, o);
+    const from = dir > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
+    const inAnim = neo.animate([{ clipPath: from }, { clipPath: "inset(0 0 0 0)" }], { duration: dur, easing: ease });
+    neo.firstElementChild?.animate([{ transform: `scale(1.16) translate3d(${dir * 4}%,0,0)` }, { transform: "none" }], { duration: dur * 1.35, easing: "cubic-bezier(.16,1,.3,1)" });
 
     setTimeout(() => {
       fillInfo(a);
       setTitle(a, dir);
       stage.classList.remove("swapping");
-    }, reduce ? 0 : 650);
+    }, reduce ? 0 : 520);
 
     inAnim.onfinish = () => {
-      inAnim.cancel();
-      $$(".wheel", neo).forEach(w => w.getAnimations().forEach(x => x.cancel()));
+      old.remove();
       stage.classList.remove("moving");
-      if (!reduce) settle(neo);
       busy = false;
+      schedule();
     };
   }
 
@@ -234,11 +236,10 @@
         if (Math.abs(my) > Math.abs(mx)) { dragging = false; return; } // scroll vertical
         stage.setPointerCapture?.(e.pointerId);
         stage.classList.add("moving");
+        holding = true; pauseAuto();
       }
       dx = mx;
-      const wheelR = carEl.getBoundingClientRect().width * (50 / 800);
-      carEl.style.transform = `translateX(${dx}px)`;
-      $$(".wheel", carEl).forEach(w => w.style.transform = `rotate(${dx * 180 / (Math.PI * wheelR)}deg)`);
+      carEl.style.transform = `translate3d(${dx * .3}px,0,0)`;
       $$(".ch", modelEl).forEach(c => { c.style.transition = "transform .25s ease-out"; c.style.transitionDelay = "0s"; c.style.transform = `translateX(${dx * .12}px)`; });
     };
     const up = () => {
@@ -246,19 +247,18 @@
       dragging = false;
       if (!decided) return;
       const v = Math.abs(dx) / (performance.now() - startT);
-      const from = dx;
-      carEl.style.transform = "";
-      $$(".wheel", carEl).forEach(w => w.style.transform = "");
+      const from = dx * .3;
+      holding = false;
       if (Math.abs(dx) > innerWidth * .12 || (Math.abs(dx) > 30 && v > .5)) {
         const d = dx < 0 ? 1 : -1;
         go(idx + d, d, from);
       } else {
         // vuelve a su lugar con rebote
-        const wheelR = carEl.getBoundingClientRect().width * (50 / 800);
-        carEl.animate([{ transform: `translateX(${from}px)` }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.34,1.56,.64,1)" });
-        rollWheels(carEl, from * 180 / (Math.PI * wheelR), 0, { duration: 700, easing: "cubic-bezier(.34,1.56,.64,1)" });
+        carEl.style.transform = "";
+        carEl.animate([{ transform: `translate3d(${from}px,0,0)` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.34,1.56,.64,1)" });
         $$(".ch", modelEl).forEach(c => { c.style.transition = "transform .7s cubic-bezier(.34,1.56,.64,1)"; c.style.transform = "none"; });
         stage.classList.remove("moving");
+        schedule();
       }
     };
     stage.addEventListener("pointerdown", down);
@@ -406,20 +406,25 @@
 
   /* ---------- Bucle de animación: parallax, scroll, cinta, cursor ---------- */
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+  let L = null; // elementos que se mueven en cada cuadro
   function loop() {
+    if (!L) L = { par: $(".par"), title: $(".title-par"), mark: $(".stage-mark"), track: $(".marquee-track"), how: $(".how-mark"), bl: $(".big-logo"), bn: $(".banner"), bnImg: $(".banner-img") };
     const sy = lenis ? lenis.scroll : scrollY;
     const vel = lenis ? lenis.velocity : 0;
     const H = innerHeight;
 
-    // Parallax con el mouse (suavizado)
-    mouse.sx += (mouse.x - mouse.sx) * .06;
-    mouse.sy += (mouse.y - mouse.sy) * .06;
-    const p = Math.min(1, Math.max(0, sy / H)); // cuánto se scrolleó la vitrina
-
-    $(".par").style.transform = `translate3d(${mouse.sx * 18 - p * innerWidth * .25}px, ${mouse.sy * 8 + p * H * .12}px, 0) scale(${1 - p * .08})`;
-    $(".title-par").style.transform = `translate3d(${mouse.sx * -12}px, ${mouse.sy * -6 - p * H * .22}px, 0)`;
-    $(".title-par").style.opacity = String(1 - p * 1.3);
-    $(".stage-mark").style.transform = `translate3d(${mouse.sx * -30}px, ${p * H * -.15}px, 0)`;
+    // Vitrina: solo mientras se ve
+    const p = Math.min(1, Math.max(0, sy / H));
+    if (p < 1) {
+      if (finePointer) {
+        mouse.sx += (mouse.x - mouse.sx) * .06;
+        mouse.sy += (mouse.y - mouse.sy) * .06;
+      }
+      L.par.style.transform = `translate3d(${mouse.sx * 10}px, ${mouse.sy * 6 + p * H * .1}px, 0)`;
+      L.title.style.transform = `translate3d(${mouse.sx * -12}px, ${mouse.sy * -6 - p * H * .22}px, 0)`;
+      L.title.style.opacity = String(1 - p * 1.3);
+      L.mark.style.transform = `translate3d(${mouse.sx * -30}px, ${p * H * -.15}px, 0)`;
+    }
 
     // Cinta: velocidad base + empuje del scroll
     if (marquee.w) {
@@ -428,17 +433,16 @@
       marquee.x -= marquee.speed;
       if (marquee.x <= -marquee.w) marquee.x += marquee.w;
       if (marquee.x > 0) marquee.x -= marquee.w;
-      $(".marquee-track").style.transform = `translate3d(${marquee.x}px,0,0)`;
+      L.track.style.transform = `translate3d(${marquee.x}px,0,0)`;
     }
 
-    // Logos grandes que se mueven con el scroll
-    const how = $(".how-mark"), howR = how.parentElement.getBoundingClientRect();
-    if (howR.bottom > 0 && howR.top < H) how.style.transform = `translate3d(${(howR.top / H) * -120}px, -50%, 0)`;
-    const bl = $(".big-logo"), blR = bl.getBoundingClientRect();
-    if (blR.top < H) bl.style.transform = `translate3d(0, ${Math.max(0, (blR.top - H * .45)) * .25}px, 0)`;
-
-    const bn = $(".banner"), bnR = bn.getBoundingClientRect();
-    if (bnR.bottom > 0 && bnR.top < H) $(".banner-img").style.transform = `translate3d(0, ${(bnR.top / H) * -12}%, 0) scale(1.05)`;
+    // Logos grandes y banner que se mueven con el scroll (solo si están en pantalla)
+    const howR = L.how.parentElement.getBoundingClientRect();
+    if (howR.bottom > 0 && howR.top < H) L.how.style.transform = `translate3d(${(howR.top / H) * -120}px, -50%, 0)`;
+    const blR = L.bl.getBoundingClientRect();
+    if (blR.top < H && blR.bottom > 0) L.bl.style.transform = `translate3d(0, ${Math.max(0, (blR.top - H * .45)) * .25}px, 0)`;
+    const bnR = L.bn.getBoundingClientRect();
+    if (bnR.bottom > 0 && bnR.top < H) L.bnImg.style.transform = `translate3d(0, ${(bnR.top / H) * -12}%, 0) scale(1.05)`;
 
     // Cursor con retardo suave
     if (finePointer) {
@@ -466,7 +470,6 @@
     };
     if (reduce) { finish(); return; }
 
-    $(".intro-skip").addEventListener("click", finish);
     lenis?.stop();
 
     const E = "cubic-bezier(.16,1,.3,1)";
@@ -517,13 +520,13 @@
     fillInfo(a);
     setTitle(a, 1);
     if (reduce) return;
-    const W = innerWidth * 1.1;
-    const wheelR = carEl.getBoundingClientRect().width * (50 / 800);
-    const ease = "cubic-bezier(.12,.85,.22,1)";
+    // precarga las otras fotos
+    autos.slice(1).forEach(x => { if (x.imagen) { const im = new Image(); im.decoding = "async"; im.src = x.imagen; } });
+    const ease = "cubic-bezier(.16,1,.3,1)";
     stage.classList.add("moving");
-    const an = carEl.animate([{ transform: `translateX(${W}px)` }, { transform: "translateX(0)" }], { duration: 1700, delay: 150, easing: ease, fill: "backwards" });
-    rollWheels(carEl, W * 180 / (Math.PI * wheelR), 0, { duration: 1700, delay: 150, easing: ease, fill: "backwards" });
-    an.onfinish = () => { stage.classList.remove("moving"); settle(carEl); };
+    const an = carEl.animate([{ clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 1400, delay: 100, easing: "cubic-bezier(.76,0,.24,1)", fill: "backwards" });
+    carEl.firstElementChild?.animate([{ transform: "scale(1.2)" }, { transform: "none" }], { duration: 2000, delay: 100, easing: ease, fill: "backwards" });
+    an.onfinish = () => { stage.classList.remove("moving"); schedule(); };
   }
 
   /* ---------- Inicio ---------- */
@@ -562,13 +565,21 @@
     enableDrag();
     enableCursor();
 
+    new IntersectionObserver(([en]) => {
+      const was = stageVisible;
+      stageVisible = en.isIntersecting;
+      if (stageVisible && !was && !busy && firstShown) schedule();
+      if (!stageVisible) pauseAuto();
+    }, { threshold: .35 }).observe(stage);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pauseAuto(); else if (!busy && firstShown) schedule(); });
+
     $(".next").addEventListener("click", () => go(idx + 1, 1));
     $(".prev").addEventListener("click", () => go(idx - 1, -1));
     document.addEventListener("keydown", e => {
       if (e.key === "ArrowRight") go(idx + 1, 1);
       if (e.key === "ArrowLeft") go(idx - 1, -1);
     });
-    addEventListener("pointermove", e => {
+    if (finePointer) addEventListener("pointermove", e => {
       mouse.x = (e.clientX / innerWidth - .5) * 2;
       mouse.y = (e.clientY / innerHeight - .5) * 2;
     }, { passive: true });
@@ -579,6 +590,12 @@
     let last = 0;
     const navLinks = $$(".nav a");
     const sections = navLinks.map(a => document.querySelector(a.getAttribute("href")));
+    let secTops = [];
+    const measure = () => { const y = lenis ? lenis.scroll : scrollY; secTops = sections.map(s => s ? s.getBoundingClientRect().top + y : 1e9); };
+    measure();
+    addEventListener("resize", measure);
+    addEventListener("load", measure);
+    setTimeout(measure, 1500);
     const onScroll = () => {
       const y = lenis ? lenis.scroll : scrollY;
       top.classList.toggle("scrolled", y > 30);
@@ -587,7 +604,7 @@
       document.body.classList.toggle("show-mbar", y > innerHeight * .5);
       last = y;
       let cur = 0;
-      sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .4) cur = i; });
+      secTops.forEach((t, i) => { if (t - y < innerHeight * .4) cur = i; });
       navLinks.forEach((a, i) => a.classList.toggle("active", i === cur));
     };
     if (lenis) lenis.on("scroll", onScroll); else addEventListener("scroll", onScroll, { passive: true });

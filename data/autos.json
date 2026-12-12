@@ -3,17 +3,17 @@
     {
       "marca": "Chevrolet",
       "modelo": "Corvette",
-      "imagen": "assets/autos/corvette.webp"
+      "imagen": "assets/fotos/corvette.webp"
     },
     {
       "marca": "Mercedes-AMG",
       "modelo": "G 63",
-      "imagen": "assets/autos/g63.webp"
+      "imagen": "assets/fotos/g63.webp"
     },
     {
       "marca": "BMW",
       "modelo": "Serie 4",
-      "imagen": "assets/autos/bmw.webp"
+      "imagen": "assets/fotos/bmw.webp"
     }
   ],
   "vendidos": [
