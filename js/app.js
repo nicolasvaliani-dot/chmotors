@@ -460,7 +460,7 @@
     $('.next').onclick=()=>go(idx+1,1,true);
     hoodButton.onclick=()=>{if(enterMotion)enterMotion.finish();if(enterMotion&&busy){enterMotion.onfinish=null;enterMotion=null;arrive(carEl)} toggleHood(!hood?.open)};
     lightsButton.onclick=()=>{if(!carEl)return;autoPlay(false);lit=!lit;carEl.classList.toggle('lit',lit);lightsButton.setAttribute('aria-pressed',String(lit));$('#announce').textContent=lit?'Luces encendidas':'Luces apagadas'};
-    $('.theme').onclick=e=>{
+    if($('.theme'))$('.theme').onclick=e=>{
       night=!night;autoPlay(false);document.body.classList.toggle('night',night);
       e.currentTarget.setAttribute('aria-pressed',String(night));
       e.currentTarget.title=night?'Modo día':'Modo noche';

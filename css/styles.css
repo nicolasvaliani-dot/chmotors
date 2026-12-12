@@ -1019,3 +1019,4 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .nav .nav-admin{display:none}
 @media(max-width:1000px){.admin-link{display:none}.topbar.expanded .nav .nav-admin{display:block;font-weight:600;color:var(--indigo)}}
 .footer-admin{color:#6b6b85}
+.step-n .n-dot{display:inline-block;width:.16em;height:.16em;border-radius:50%;background:currentColor;margin:0 0 0 .06em;align-self:flex-end;transform:translateY(-.13em)}
