@@ -285,7 +285,7 @@
         <span class="sold-badge"><i></i>${v.nota ? "Vendido en " + esc(v.nota.toLowerCase()) : "Vendido"}</span>
         <h3>${esc(v.marca)} ${esc(v.modelo)}</h3>
         <p class="muted">${esc(v.anio)} · ${fmtKm(v.km)}</p>
-        <p class="sold-price">${esc(v.precio)}</p>
+        ${v.precio ? `<p class="sold-price">${esc(v.precio)}</p>` : `<p class="sold-price muted-price">Vendido</p>`}
       </article>`).join("");
     const stock = $(".stock");
     if (stock) stock.innerHTML = (data.stock || []).map(v => `
@@ -332,7 +332,41 @@
     $$(".js-vender").forEach(el => el.href = waLink("Hola CH MOTORS! Quiero vender mi auto. Es un "));
     $$(".js-mapa").forEach(el => el.href = CFG.mapa || "#");
     $$(".js-motordil").forEach(el => el.href = CFG.motordil || "#");
+    $$(".js-buscar").forEach(el => el.href = waLink("Hola CH MOTORS! Estoy buscando un auto: "));
     $(".js-year").textContent = new Date().getFullYear();
+  }
+
+  /* ---------- Formulario de cotización -> WhatsApp ---------- */
+  function quoteForm() {
+    const form = $(".quote-form");
+    if (!form) return;
+    const link = $(".js-quote");
+    const build = () => {
+      const f = Object.fromEntries(new FormData(form));
+      const accion = { vender: "vender", consignar: "dejar en consignación", comprar: "comprar" }[f.tipo] || "vender";
+      const auto = [f.marca, f.modelo].filter(Boolean).join(" ") || "(completar)";
+      const lineas = [
+        `Hola CH MOTORS!${f.nombre ? " Soy " + f.nombre + "." : ""}`,
+        f.tipo === "comprar" ? `Estoy buscando para comprar: ${auto}` : `Quiero ${accion} mi auto: ${auto}`,
+        f.anio ? `Año: ${f.anio}` : "",
+        f.km ? `Kilómetros: ${f.km}` : ""
+      ].filter(Boolean);
+      link.href = waLink(lineas.join("\n"));
+    };
+    form.addEventListener("input", build);
+    form.addEventListener("submit", e => e.preventDefault());
+    build();
+  }
+
+  /* ---------- Plano del salón: resaltar zonas ---------- */
+  function salonPlan() {
+    const plan = $(".plan");
+    if (!plan) return;
+    $$(".salon-list li").forEach(li => {
+      const z = li.dataset.zone;
+      li.addEventListener("mouseenter", () => plan.dataset.focus = z);
+      li.addEventListener("mouseleave", () => delete plan.dataset.focus);
+    });
   }
 
   /* ---------- Cursor ---------- */
@@ -505,6 +539,8 @@
     splitHeadings();
     buildMarquee();
     renderLists(window.__data);
+    quoteForm();
+    salonPlan();
     enableDrag();
     enableCursor();
 

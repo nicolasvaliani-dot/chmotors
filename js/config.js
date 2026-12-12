@@ -4,7 +4,7 @@ window.CH_CONFIG = {
   whatsappTexto: "+54 11 6852-4039",
   instagram: "ch._motors",             // usuario sin @
   facebook: "https://facebook.com/ch%20motors%20arg",
-  direccion: "Palermo, CABA",
+  direccion: "Olivos, Buenos Aires",
   mapa: "https://www.google.com/maps/search/?api=1&query=-34.5780655,-58.4265317",
   motordil: "https://www.motordil.com/ch-motors"
 };
