@@ -105,6 +105,12 @@
     if(playing && hood?.open) toggleHood(false,false);
     if(playing && rear?.open) toggleRear(false,false);
     schedule();
+    // Sin botón de pausa: después de un rato sin tocar nada, vuelve a pasar solo
+    clearTimeout(autoPlay.t);
+    if(!next&&!reduce)autoPlay.t=setTimeout(function again(){
+      if(hood?.open||rear?.open||$('#viewer')?.open||busy){autoPlay.t=setTimeout(again,4000);return}
+      autoPlay(true);
+    },12000);
   }
   function arrive(el){
     el.classList.toggle('lit',lit);el.classList.add('arrived');
@@ -468,7 +474,7 @@
       $('#announce').textContent=night?'Modo noche':'Modo día';
       if(scrollY>stage.offsetHeight*.8)$('#inicio').scrollIntoView({behavior:reduce?'instant':'smooth'});
     };
-    $('.play-toggle').onclick=()=>autoPlay(!playing);
+    if($('.play-toggle'))$('.play-toggle').onclick=()=>autoPlay(!playing);
     autoPlay(!reduce);
     document.addEventListener('keydown',e=>{
       if(e.altKey||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;

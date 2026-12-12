@@ -1020,3 +1020,17 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(max-width:1000px){.admin-link{display:none}.topbar.expanded .nav .nav-admin{display:block;font-weight:600;color:var(--indigo)}}
 .footer-admin{color:#6b6b85}
 .step-n .n-dot{display:inline-block;width:.16em;height:.16em;border-radius:50%;background:currentColor;margin:0 0 0 .06em;align-self:flex-end;transform:translateY(-.13em)}
+/* Controles minimalistas (pedido de nico): sin pausa, botones de texto con línea */
+.play-toggle{display:none!important}
+.stage .instrument{gap:0}
+.stage .instrument button,.stage .instrument .switch-hood,.stage .instrument .show-engine[aria-expanded=true]{position:relative;flex-direction:row;height:40px;min-width:0;padding:0 22px;gap:9px;background:none!important;border:0;border-radius:0;box-shadow:none!important;color:var(--studio-text);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;transform:none!important}
+.stage .instrument button+button{border-left:1px solid var(--line)}
+.stage .instrument .ico,.stage .instrument .switch-hood .ico{width:18px;height:18px;filter:none!important;color:currentColor;opacity:.85}
+.stage .instrument button::after{content:"";position:absolute;left:22px;right:22px;bottom:2px;height:1.5px;background:var(--indigo);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--glide)}
+.stage .instrument button:hover,.stage .instrument button[aria-expanded=true],.stage .instrument .switch-lights[aria-pressed=true]{color:var(--indigo)}
+.stage .instrument button:hover::after,.stage .instrument button[aria-expanded=true]::after{transform:scaleX(1)}
+@media(max-width:760px){
+  .stage .instrument{justify-content:center}
+  .stage .instrument button,.stage .instrument .switch-hood,.stage .instrument .show-engine[aria-expanded=true]{flex-direction:column;height:56px;padding:0 10px;gap:6px;font-size:10px;letter-spacing:.1em;flex:1}
+  .stage .instrument button::after{left:10px;right:10px;bottom:0}
+}
