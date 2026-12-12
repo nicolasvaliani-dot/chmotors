@@ -78,13 +78,27 @@
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   /* ---------- Estado ---------- */
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
   let autos = [];
   let idx = 0;
   let busy = false;
+  let lenis = null;
   const stage = $(".stage");
-  const carEl = $(".car");
+  const carsEl = $(".cars");
   const modelEl = $(".model");
   const brandEl = $(".brand-inner");
+  let carEl = null;
+
+  const WHEEL_TURN = 1500; // grados que giran las ruedas al cruzar la pantalla
+
+  function makeCar(a) {
+    const el = document.createElement("div");
+    el.className = "car";
+    el.innerHTML = carMarkup(a);
+    carsEl.appendChild(el);
+    return el;
+  }
 
   function splitModel(text) {
     return [...text].map(ch => ch === " " ? '<span class="sp"></span>' : `<span class="ch">${esc(ch)}</span>`).join("");
@@ -102,45 +116,42 @@
     const fotos = (a.galeria && a.galeria.length) ? a.galeria.slice(0, 4) : [null, null, null, null];
     const labels = ["Tablero", "Volante", "Asientos", "Baúl"];
     $(".gallery-row").innerHTML = fotos.map((src, i) => `
-      <div class="shot" style="transition-delay:${.35 + i * .08}s" data-src="${src ? esc(src) : ""}" data-label="${labels[i]}">
+      <div class="shot" style="transition-delay:${.3 + i * .08}s" data-src="${src ? esc(src) : ""}" data-label="${labels[i]}">
         ${src ? `<img src="${esc(src)}" alt="Foto ${i + 1} del ${esc(a.marca)} ${esc(a.modelo)}" loading="lazy"/>`
-              : `<div class="ph" style="background:linear-gradient(${120 + i * 40}deg,#24243e,#3a3a5e 60%,#181828)"><span>${labels[i]} · ejemplo</span></div>`}
+              : `<div class="ph" style="background:linear-gradient(${120 + i * 40}deg,#24234f,#3c3b7e 60%,#1b1a45)"><span>${labels[i]} · ejemplo</span></div>`}
       </div>`).join("");
-    document.documentElement.style.setProperty("--accent", a.color && a.color !== "#b8bcc6" ? a.color : "#2e2d74");
     $(".counter .cur").textContent = String(idx + 1).padStart(2, "0");
     $(".counter .tot").textContent = String(autos.length).padStart(2, "0");
     $(".counter .bar i").style.transform = `scaleX(${(idx + 1) / autos.length})`;
   }
 
-  function setTitle(a, enterFrom) {
+  /* Letras: entran desde el lado del que viene el auto, una por una */
+  function setTitle(a, dir) {
     brandEl.textContent = a.marca;
     modelEl.innerHTML = splitModel(a.modelo);
     const chars = $$(".ch", modelEl);
     const n = chars.length;
-    // Estado inicial: letras corridas hacia el lado del que entra el auto
     brandEl.style.transition = "none";
     brandEl.style.transform = "translateY(110%)";
     brandEl.style.opacity = "0";
-    chars.forEach((c, i) => {
+    chars.forEach(c => {
       c.style.transition = "none";
-      c.style.transform = `translate(${enterFrom * 60}px, 40%)`;
+      c.style.transform = `translate(${dir * 90}px, 0) scale(.9)`;
       c.style.opacity = "0";
-      c.style.filter = "blur(8px)";
+      c.style.filter = "blur(10px)";
     });
     void modelEl.offsetWidth;
-    requestAnimationFrame(() => {
-      brandEl.style.transition = "";
-      brandEl.style.transitionDelay = ".15s";
-      brandEl.style.transform = "none";
-      brandEl.style.opacity = "1";
-      chars.forEach((c, i) => {
-        const order = enterFrom > 0 ? i : n - 1 - i;
-        c.style.transition = "";
-        c.style.transitionDelay = `${.2 + order * .035}s`;
-        c.style.transform = "none";
-        c.style.opacity = "1";
-        c.style.filter = "none";
-      });
+    brandEl.style.transition = "";
+    brandEl.style.transitionDelay = ".1s";
+    brandEl.style.transform = "none";
+    brandEl.style.opacity = "1";
+    chars.forEach((c, i) => {
+      const order = dir > 0 ? i : n - 1 - i;
+      c.style.transition = "";
+      c.style.transitionDelay = `${.12 + order * .04}s`;
+      c.style.transform = "none";
+      c.style.opacity = "1";
+      c.style.filter = "none";
     });
   }
 
@@ -152,94 +163,122 @@
     const n = chars.length;
     chars.forEach((c, i) => {
       const order = dir > 0 ? i : n - 1 - i;
-      c.style.transitionDelay = `${order * .02}s`;
-      c.style.transform = `translate(${-dir * 80}px, -30%)`;
+      c.style.transition = "transform .55s cubic-bezier(.7,0,.84,0), opacity .45s, filter .45s";
+      c.style.transitionDelay = `${order * .018}s`;
+      c.style.transform = `translate(${-dir * 110}px, 0) scale(.9)`;
       c.style.opacity = "0";
-      c.style.filter = "blur(8px)";
+      c.style.filter = "blur(10px)";
     });
   }
 
-  function spin(dir, on) {
-    carEl.classList.toggle("spin", on && dir > 0);
-    carEl.classList.toggle("spin-rev", on && dir < 0);
+  /* Ruedas que giran según cuánto se mueve el auto */
+  function rollWheels(car, fromDeg, toDeg, opts) {
+    $$(".wheel", car).forEach(w => w.animate([{ transform: `rotate(${fromDeg}deg)` }, { transform: `rotate(${toDeg}deg)` }], opts));
   }
 
-  function go(to, dir) {
+  function settle(car) {
+    car.animate([
+      { transform: "translateY(0) rotate(0)" },
+      { transform: "translateY(4px) rotate(.35deg)", offset: .35 },
+      { transform: "translateY(-1px) rotate(-.1deg)", offset: .7 },
+      { transform: "translateY(0) rotate(0)" }
+    ], { duration: 800, easing: "cubic-bezier(.16,1,.3,1)", composite: "add" });
+  }
+
+  function go(to, dir, fromPx = 0) {
     if (busy || !autos.length) return;
     to = (to + autos.length) % autos.length;
-    if (to === idx) return;
+    if (to === idx && !fromPx) return;
     if (!dir) dir = to > idx ? 1 : -1;
     busy = true;
     closeDetail();
-    const outMs = 650;
+    stage.classList.add("swapping", "moving");
 
-    // 1) El auto actual sale para el costado, las letras se van
-    stage.classList.add("swapping");
-    carEl.classList.remove("settle");
-    carEl.style.transition = `transform ${outMs}ms cubic-bezier(.7,0,.84,0), filter ${outMs}ms`;
-    carEl.style.transform = `translateX(${-dir * 125}vw)`;
-    carEl.style.filter = "blur(2px)";
-    spin(dir, true);
+    // Los dos autos se mueven juntos, como un paneo de cámara: nunca se pisan
+    const W = innerWidth * 1.15 + carsEl.getBoundingClientRect().width * .5;
+    const dur = reduce ? 1 : 1500;
+    const ease = "cubic-bezier(.76,0,.24,1)";
+    const old = carEl;
+    const wheelR = (old.getBoundingClientRect().width || 800) * (50 / 800);
+    const degPerPx = 180 / (Math.PI * wheelR);
+    const o = { duration: dur, easing: ease, fill: "forwards" };
+
+    const outAnim = old.animate([{ transform: `translateX(${fromPx}px)` }, { transform: `translateX(${-dir * W}px)` }], o);
+    rollWheels(old, fromPx * degPerPx, (-dir * W) * degPerPx, o);
+    outAnim.onfinish = () => old.remove();
     exitTitle(dir);
 
+    idx = to;
+    const a = autos[idx];
+    const neo = makeCar(a);
+    carEl = neo;
+    const inAnim = neo.animate([{ transform: `translateX(${dir * W + fromPx}px)` }, { transform: "translateX(0)" }], o);
+    rollWheels(neo, (dir * W + fromPx) * degPerPx, 0, o);
+
     setTimeout(() => {
-      // 2) Cambio de auto, aparece desde el otro lado
-      idx = to;
-      const a = autos[idx];
-      carEl.innerHTML = carMarkup(a);
-      spin(dir, true);
-      carEl.style.transition = "none";
-      carEl.style.transform = `translateX(${dir * 125}vw)`;
-      void carEl.offsetWidth;
       fillInfo(a);
       setTitle(a, dir);
-      carEl.style.transition = "transform 1.1s cubic-bezier(.16,1,.3,1), filter 1.1s";
-      carEl.style.transform = "translateX(0)";
-      carEl.style.filter = "none";
       stage.classList.remove("swapping");
-      setTimeout(() => {
-        spin(dir, false);
-        carEl.style.transition = "";
-        carEl.style.transform = "";
-        carEl.classList.add("settle");
-        busy = false;
-      }, 950);
-    }, outMs);
+    }, reduce ? 0 : 650);
+
+    inAnim.onfinish = () => {
+      inAnim.cancel();
+      $$(".wheel", neo).forEach(w => w.getAnimations().forEach(x => x.cancel()));
+      stage.classList.remove("moving");
+      if (!reduce) settle(neo);
+      busy = false;
+    };
   }
 
   /* ---------- Detalle ---------- */
   function openDetail() {
     stage.classList.add("detail");
-    stage.scrollIntoView({ behavior: "smooth" });
+    if (lenis) lenis.scrollTo(0); else scrollTo({ top: 0, behavior: "smooth" });
   }
   function closeDetail() { stage.classList.remove("detail"); }
 
   /* ---------- Arrastrar / deslizar ---------- */
   function enableDrag() {
-    let startX = 0, dx = 0, dragging = false, startT = 0;
+    let startX = 0, startY = 0, dx = 0, dragging = false, decided = false, startT = 0;
     const down = e => {
       if (busy || stage.classList.contains("detail") || e.target.closest("a,button")) return;
-      dragging = true; startX = e.clientX; dx = 0; startT = Date.now();
-      carEl.style.transition = "none";
-      stage.setPointerCapture?.(e.pointerId);
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      dragging = true; decided = false; startX = e.clientX; startY = e.clientY; dx = 0; startT = performance.now();
     };
     const move = e => {
       if (!dragging) return;
-      dx = e.clientX - startX;
-      carEl.style.transform = `translateX(${dx * .6}px)`;
-      const chars = $$(".ch", modelEl);
-      chars.forEach(c => { c.style.transitionDelay = "0s"; c.style.transform = `translateX(${dx * .15}px)`; });
+      const mx = e.clientX - startX, my = e.clientY - startY;
+      if (!decided) {
+        if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
+        decided = true;
+        if (Math.abs(my) > Math.abs(mx)) { dragging = false; return; } // scroll vertical
+        stage.setPointerCapture?.(e.pointerId);
+        stage.classList.add("moving");
+      }
+      dx = mx;
+      const wheelR = carEl.getBoundingClientRect().width * (50 / 800);
+      carEl.style.transform = `translateX(${dx}px)`;
+      $$(".wheel", carEl).forEach(w => w.style.transform = `rotate(${dx * 180 / (Math.PI * wheelR)}deg)`);
+      $$(".ch", modelEl).forEach(c => { c.style.transition = "transform .25s ease-out"; c.style.transitionDelay = "0s"; c.style.transform = `translateX(${dx * .12}px)`; });
     };
     const up = () => {
       if (!dragging) return;
       dragging = false;
-      const fast = Math.abs(dx) > 30 && Date.now() - startT < 300;
-      if (Math.abs(dx) > 90 || fast) {
-        go(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      if (!decided) return;
+      const v = Math.abs(dx) / (performance.now() - startT);
+      const from = dx;
+      carEl.style.transform = "";
+      $$(".wheel", carEl).forEach(w => w.style.transform = "");
+      if (Math.abs(dx) > innerWidth * .12 || (Math.abs(dx) > 30 && v > .5)) {
+        const d = dx < 0 ? 1 : -1;
+        go(idx + d, d, from);
       } else {
-        carEl.style.transition = "transform .6s cubic-bezier(.16,1,.3,1)";
-        carEl.style.transform = "";
-        $$(".ch", modelEl).forEach(c => { c.style.transform = "none"; });
+        // vuelve a su lugar con rebote
+        const wheelR = carEl.getBoundingClientRect().width * (50 / 800);
+        carEl.animate([{ transform: `translateX(${from}px)` }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.34,1.56,.64,1)" });
+        rollWheels(carEl, from * 180 / (Math.PI * wheelR), 0, { duration: 700, easing: "cubic-bezier(.34,1.56,.64,1)" });
+        $$(".ch", modelEl).forEach(c => { c.style.transition = "transform .7s cubic-bezier(.34,1.56,.64,1)"; c.style.transform = "none"; });
+        stage.classList.remove("moving");
       }
     };
     stage.addEventListener("pointerdown", down);
@@ -247,11 +286,12 @@
     stage.addEventListener("pointerup", up);
     stage.addEventListener("pointercancel", up);
     stage.style.touchAction = "pan-y";
-    // rueda/trackpad horizontal
+    $$("img, svg", stage).forEach(el => el.setAttribute("draggable", "false"));
+
     let wheelLock = 0;
     stage.addEventListener("wheel", e => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 25 && Date.now() > wheelLock) {
-        wheelLock = Date.now() + 1200;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 20 && Date.now() > wheelLock) {
+        wheelLock = Date.now() + 1300;
         go(idx + (e.deltaX > 0 ? 1 : -1), e.deltaX > 0 ? 1 : -1);
       }
     }, { passive: true });
@@ -261,7 +301,7 @@
   function renderGrid() {
     const grid = $(".grid");
     grid.innerHTML = autos.map((a, i) => `
-      <article class="card" data-i="${i}" tabindex="0">
+      <article class="card" data-i="${i}" tabindex="0" data-cursor="Ver">
         ${a.ejemplo ? '<span class="tag">Ejemplo</span>' : ""}
         <p class="card-brand">${esc(a.marca)}</p>
         <h3 class="card-model">${esc(a.modelo)}</h3>
@@ -271,20 +311,42 @@
           <span class="card-price">${esc(a.precio || "Consultar")}</span>
         </div>
       </article>`).join("");
-    const io = new IntersectionObserver(entries => entries.forEach(en => {
-      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-    }), { threshold: .15 });
     $$(".card", grid).forEach((c, i) => {
-      c.style.transitionDelay = `${(i % 3) * .08}s`;
-      io.observe(c);
+      c.style.transitionDelay = `${(i % 4) * .09}s`;
+      revealIO.observe(c);
       const open = () => {
-        stage.scrollIntoView({ behavior: "smooth" });
         const n = +c.dataset.i;
-        setTimeout(() => { n === idx ? openDetail() : go(n); }, 500);
+        if (lenis) lenis.scrollTo(0, { duration: 1.2 }); else scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(() => { n === idx ? openDetail() : go(n); }, 900);
       };
       c.addEventListener("click", open);
       c.addEventListener("keydown", e => e.key === "Enter" && open());
     });
+  }
+
+  /* ---------- Apariciones al hacer scroll ---------- */
+  const revealIO = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add("in"); revealIO.unobserve(en.target); }
+  }), { threshold: .18, rootMargin: "0px 0px -6% 0px" });
+
+  function splitHeadings() {
+    $$("[data-split]").forEach(h => {
+      const dot = h.querySelector(".h-dot");
+      const words = h.childNodes[0].textContent.trim().split(/\s+/);
+      h.innerHTML = words.map((w, i) => `<span class="w"><span style="transition-delay:${i * .08}s">${esc(w)}</span></span>`).join(" ");
+      if (dot) h.appendChild(dot);
+      revealIO.observe(h);
+    });
+    $$("[data-reveal]").forEach(el => revealIO.observe(el));
+  }
+
+  /* ---------- Cinta de marca ---------- */
+  const marquee = { x: 0, w: 0, speed: 1 };
+  function buildMarquee() {
+    const track = $(".marquee-track");
+    const item = `<div class="marquee-item"><span>CH<i style="width:.2em;height:.2em;margin-left:.08em"></i></span><span class="thin">MOTORS.</span><i></i><span>Autos seleccionados</span><i></i><span>CH<i style="width:.2em;height:.2em;margin-left:.08em"></i></span><span class="thin">MOTORS.</span><i></i><span>Tu próximo auto</span><i></i></div>`;
+    track.innerHTML = item + item + item;
+    marquee.w = track.firstElementChild.getBoundingClientRect().width;
   }
 
   /* ---------- Visor ---------- */
@@ -295,7 +357,7 @@
     $(".gallery-row").addEventListener("click", e => {
       const s = e.target.closest(".shot");
       if (!s) return;
-      lb.innerHTML = s.dataset.src ? `<img src="${s.dataset.src}" alt=""/>` : `<div class="ph-big" style="background:linear-gradient(130deg,#24243e,#3a3a5e 60%,#181828)">${s.dataset.label} · foto de ejemplo</div>`;
+      lb.innerHTML = s.dataset.src ? `<img src="${s.dataset.src}" alt=""/>` : `<div class="ph-big" style="background:linear-gradient(130deg,#24234f,#3c3b7e 60%,#1b1a45)">${s.dataset.label} · foto de ejemplo</div>`;
       requestAnimationFrame(() => lb.classList.add("open"));
     });
     lb.addEventListener("click", () => lb.classList.remove("open"));
@@ -311,30 +373,175 @@
     $(".js-year").textContent = new Date().getFullYear();
   }
 
+  /* ---------- Cursor ---------- */
+  const cursor = { el: $(".cursor"), label: $(".cursor-label"), x: -100, y: -100, tx: -100, ty: -100 };
+  function enableCursor() {
+    if (!finePointer) return;
+    addEventListener("pointermove", e => {
+      cursor.tx = e.clientX; cursor.ty = e.clientY;
+      cursor.el.classList.add("on");
+      const t = e.target.closest("[data-cursor], a, button");
+      const lbl = t && t.dataset.cursor;
+      const inDetail = stage.classList.contains("detail") && t === stage;
+      cursor.el.classList.toggle("big", !!lbl && !inDetail);
+      cursor.el.classList.toggle("hide", !!t && !lbl && t !== stage);
+      cursor.label.textContent = lbl && !inDetail ? lbl : "";
+      cursor.el.classList.toggle("light", !!e.target.closest(".how, .marquee"));
+    });
+    document.addEventListener("pointerleave", () => cursor.el.classList.remove("on"));
+  }
+
+  /* ---------- Bucle de animación: parallax, scroll, cinta, cursor ---------- */
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+  function loop() {
+    const sy = lenis ? lenis.scroll : scrollY;
+    const vel = lenis ? lenis.velocity : 0;
+    const H = innerHeight;
+
+    // Parallax con el mouse (suavizado)
+    mouse.sx += (mouse.x - mouse.sx) * .06;
+    mouse.sy += (mouse.y - mouse.sy) * .06;
+    const p = Math.min(1, Math.max(0, sy / H)); // cuánto se scrolleó la vitrina
+
+    $(".par").style.transform = `translate3d(${mouse.sx * 18 - p * innerWidth * .25}px, ${mouse.sy * 8 + p * H * .12}px, 0) scale(${1 - p * .08})`;
+    $(".title-par").style.transform = `translate3d(${mouse.sx * -12}px, ${mouse.sy * -6 - p * H * .22}px, 0)`;
+    $(".title-par").style.opacity = String(1 - p * 1.3);
+    $(".stage-mark").style.transform = `translate3d(${mouse.sx * -30}px, ${p * H * -.15}px, 0)`;
+
+    // Cinta: velocidad base + empuje del scroll
+    if (marquee.w) {
+      const target = 1 + Math.min(Math.abs(vel) * .35, 14);
+      marquee.speed += (target * (vel < 0 ? -1 : 1) - marquee.speed) * .08;
+      marquee.x -= marquee.speed;
+      if (marquee.x <= -marquee.w) marquee.x += marquee.w;
+      if (marquee.x > 0) marquee.x -= marquee.w;
+      $(".marquee-track").style.transform = `translate3d(${marquee.x}px,0,0)`;
+    }
+
+    // Logos grandes que se mueven con el scroll
+    const how = $(".how-mark"), howR = how.parentElement.getBoundingClientRect();
+    if (howR.bottom > 0 && howR.top < H) how.style.transform = `translate3d(${(howR.top / H) * -120}px, -50%, 0)`;
+    const bl = $(".big-logo"), blR = bl.getBoundingClientRect();
+    if (blR.top < H) bl.style.transform = `translate3d(0, ${Math.max(0, (blR.top - H * .45)) * .25}px, 0)`;
+
+    // Cursor con retardo suave
+    if (finePointer) {
+      cursor.x += (cursor.tx - cursor.x) * .2;
+      cursor.y += (cursor.ty - cursor.y) * .2;
+      cursor.el.style.transform = `translate3d(${cursor.x}px, ${cursor.y}px, 0)`;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- Intro: el logo aparece y la cámara entra por el punto ---------- */
+  function intro() {
+    const box = $("#intro");
+    const logo = $(".intro-logo");
+    const c = $(".il-c"), h = $(".il-h"), dot = $(".il-dot"), motors = $(".il-motors");
+    let done = false;
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      box.classList.add("gone");
+      document.body.classList.remove("is-intro");
+      lenis?.start();
+      firstCar();
+    };
+    if (reduce) { finish(); return; }
+
+    $(".intro-skip").addEventListener("click", finish);
+    lenis?.stop();
+
+    const E = "cubic-bezier(.16,1,.3,1)";
+    const opt = (duration, delay, easing = E) => ({ duration, delay, easing, fill: "forwards" });
+    c.animate([{ opacity: 0, transform: "translateY(35%)" }, { opacity: 1, transform: "none" }], opt(900, 100));
+    h.animate([{ opacity: 0, transform: "translateY(35%)" }, { opacity: 1, transform: "none" }], opt(900, 220));
+    dot.animate([{ transform: "scale(0)" }, { transform: "scale(1.35)", offset: .6 }, { transform: "scale(1)" }], opt(700, 620));
+    motors.animate([{ opacity: 0, letterSpacing: "1.1em" }, { opacity: 1, letterSpacing: ".5em" }], opt(1100, 700));
+
+    setTimeout(() => {
+      if (done) return;
+      // Zoom hacia el punto: el punto crece hasta llenar la pantalla
+      const lr = logo.getBoundingClientRect(), dr = dot.getBoundingClientRect();
+      const cx = dr.left + dr.width / 2, cy = dr.top + dr.height / 2;
+      logo.style.transformOrigin = `${cx - lr.left}px ${cy - lr.top}px`;
+      const far = Math.max(Math.hypot(cx, cy), Math.hypot(innerWidth - cx, cy), Math.hypot(cx, innerHeight - cy), Math.hypot(innerWidth - cx, innerHeight - cy));
+      const scale = (far / (dr.width / 2)) * 1.08;
+      motors.animate([{ opacity: 1 }, { opacity: 0 }], opt(300, 0, "ease-out"));
+      const zoom = logo.animate([{ transform: "scale(1)" }, { transform: `scale(${scale})` }], { duration: 1250, easing: "cubic-bezier(.8,0,.2,1)", fill: "forwards" });
+      zoom.onfinish = () => {
+        if (done) return;
+        // Ya estamos "dentro" del punto: pantalla índigo. Se abre un círculo y aparece la página.
+        box.style.background = "var(--indigo)";
+        logo.style.visibility = "hidden";
+        document.body.classList.remove("is-intro");
+        firstCar();
+        const t0 = performance.now(), D = 1000;
+        const step = now => {
+          if (done) return;
+          const k = Math.min(1, (now - t0) / D);
+          const e = 1 - Math.pow(1 - k, 3);
+          const r = e * far * 1.05;
+          const m = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${r}px, #000 ${r + 1}px)`;
+          box.style.webkitMaskImage = m; box.style.maskImage = m;
+          if (k < 1) requestAnimationFrame(step); else finish();
+        };
+        requestAnimationFrame(step);
+      };
+    }, 2050);
+  }
+
+  let firstShown = false;
+  function firstCar() {
+    if (firstShown || !autos.length) return;
+    firstShown = true;
+    const a = autos[0];
+    carEl = makeCar(a);
+    fillInfo(a);
+    setTitle(a, 1);
+    if (reduce) return;
+    const W = innerWidth * 1.1;
+    const wheelR = carEl.getBoundingClientRect().width * (50 / 800);
+    const ease = "cubic-bezier(.12,.85,.22,1)";
+    stage.classList.add("moving");
+    const an = carEl.animate([{ transform: `translateX(${W}px)` }, { transform: "translateX(0)" }], { duration: 1700, delay: 150, easing: ease, fill: "backwards" });
+    rollWheels(carEl, W * 180 / (Math.PI * wheelR), 0, { duration: 1700, delay: 150, easing: ease, fill: "backwards" });
+    an.onfinish = () => { stage.classList.remove("moving"); settle(carEl); };
+  }
+
   /* ---------- Inicio ---------- */
   async function init() {
     contact();
+    if (window.Lenis && !reduce) {
+      lenis = new Lenis({ lerp: .085, wheelMultiplier: .95, smoothWheel: true });
+      const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+      $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+        const id = a.getAttribute("href");
+        if (id.length < 2) return;
+        const t = document.querySelector(id);
+        if (!t) return;
+        e.preventDefault();
+        lenis.scrollTo(t, { duration: 1.4, offset: id === "#inicio" ? 0 : -60 });
+      }));
+    }
+
     try {
       const r = await fetch("data/autos.json", { cache: "no-store" });
       autos = (await r.json()).autos || [];
     } catch (e) { autos = []; }
+
+    try { await document.fonts.ready; } catch (e) {}
+    intro();
     if (!autos.length) { modelEl.textContent = "Próximamente"; return; }
 
-    const a = autos[0];
-    carEl.innerHTML = carMarkup(a);
-    fillInfo(a);
-    setTitle(a, 1);
-    carEl.style.transition = "none";
-    carEl.style.transform = "translateX(110vw)";
-    spin(1, true);
-    void carEl.offsetWidth;
-    carEl.style.transition = "transform 1.6s cubic-bezier(.16,1,.3,1) .2s";
-    carEl.style.transform = "translateX(0)";
-    setTimeout(() => { spin(1, false); carEl.style.transition = ""; carEl.style.transform = ""; carEl.classList.add("settle"); }, 1500);
-
+    splitHeadings();
+    buildMarquee();
     renderGrid();
     lightbox();
     enableDrag();
+    enableCursor();
 
     $(".next").addEventListener("click", () => go(idx + 1, 1));
     $(".prev").addEventListener("click", () => go(idx - 1, -1));
@@ -345,14 +552,30 @@
       if (e.key === "ArrowLeft") go(idx - 1, -1);
       if (e.key === "Escape") { closeDetail(); $(".lightbox")?.classList.remove("open"); }
     });
+    addEventListener("pointermove", e => {
+      mouse.x = (e.clientX / innerWidth - .5) * 2;
+      mouse.y = (e.clientY / innerHeight - .5) * 2;
+    }, { passive: true });
+    addEventListener("resize", buildMarquee);
 
+    // Barra superior: se esconde al bajar, aparece al subir
     const top = $(".topbar"), wa = $(".wa-float");
+    let last = 0;
+    const navLinks = $$(".nav a");
+    const sections = navLinks.map(a => document.querySelector(a.getAttribute("href")));
     const onScroll = () => {
-      top.classList.toggle("scrolled", scrollY > 30);
-      wa.classList.toggle("show", scrollY > innerHeight * .6);
+      const y = lenis ? lenis.scroll : scrollY;
+      top.classList.toggle("scrolled", y > 30);
+      top.classList.toggle("hide", y > innerHeight * .8 && y > last);
+      wa.classList.toggle("show", y > innerHeight * .6);
+      last = y;
+      let cur = 0;
+      sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .4) cur = i; });
+      navLinks.forEach((a, i) => a.classList.toggle("active", i === cur));
     };
-    addEventListener("scroll", onScroll, { passive: true });
+    if (lenis) lenis.on("scroll", onScroll); else addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+    requestAnimationFrame(loop);
   }
 
   init();

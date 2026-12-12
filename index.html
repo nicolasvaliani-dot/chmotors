@@ -4,44 +4,63 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CH MOTORS · Autos seleccionados</title>
-  <meta name="claude:search" content="Página web de una concesionaria de autos con vitrina animada: cada auto entra deslizándose con su marca y modelo en letras gigantes detrás. Se pasa de auto con flechas o deslizando, y la ficha muestra datos y fotos del interior. Estilo azul índigo, tipo showroom." />
-  <meta name="description" content="CH MOTORS. Autos usados y 0km seleccionados. Consultanos por WhatsApp." />
+  <meta name="claude:search" content="Página web de una concesionaria de autos con intro animada del logo CH que se agranda y te mete en la página. Vitrina donde cada auto entra rodando con su marca y modelo en letras gigantes detrás; se pasa de auto con flechas o arrastrando, y la ficha muestra datos y fotos del interior. Estilo azul índigo y blanco, tipo showroom." />
+  <meta name="description" content="CH MOTORS. Autos seleccionados. Consultanos por WhatsApp." />
   <meta name="theme-color" content="#2E2D74" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
+<body class="is-intro">
+
+  <!-- Intro: el logo aparece y la cámara entra por el punto -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-logo">
+      <div class="il-top"><span class="il-c">C</span><span class="il-h">H</span><span class="il-dot"></span></div>
+      <div class="il-motors">MOTORS.</div>
+    </div>
+    <button class="intro-skip" type="button">Saltar</button>
+  </div>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
+
   <header class="topbar">
     <a href="#inicio" class="logo" aria-label="CH MOTORS inicio">
-      <span class="logo-ch">CH<span class="dot">.</span></span>
+      <span class="logo-top">CH<i class="logo-dot"></i></span>
       <span class="logo-motors">MOTORS.</span>
     </a>
     <nav class="nav">
       <a href="#inicio">Inicio</a>
       <a href="#autos">Autos</a>
+      <a href="#como">Cómo trabajamos</a>
       <a href="#contacto">Contacto</a>
     </nav>
-    <a class="btn btn-small btn-solid js-whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn btn-small btn-solid js-whatsapp" href="#" target="_blank" rel="noopener" data-cursor="Escribinos">WhatsApp</a>
   </header>
 
   <main>
     <!-- Vitrina principal -->
-    <section id="inicio" class="stage" aria-roledescription="carrusel" aria-label="Autos destacados">
+    <section id="inicio" class="stage" aria-roledescription="carrusel" aria-label="Autos destacados" data-cursor="Arrastrá">
+      <div class="stage-mark" aria-hidden="true">CH<i></i></div>
+
       <button class="back" type="button" aria-label="Volver">
         <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Volver</span>
       </button>
 
       <div class="stage-title">
-        <p class="brand"><span class="brand-inner"></span></p>
-        <h1 class="model" aria-live="polite"></h1>
+        <div class="title-par">
+          <p class="brand"><span class="brand-inner"></span></p>
+          <h1 class="model" aria-live="polite"></h1>
+        </div>
       </div>
 
       <div class="car-wrap">
-        <div class="car"></div>
-        <div class="car-shadow"></div>
+        <div class="par">
+          <div class="cars"></div>
+          <div class="car-shadow"></div>
+        </div>
       </div>
 
       <span class="sample-badge" hidden>Auto de ejemplo</span>
@@ -87,32 +106,67 @@
       </div>
     </section>
 
+    <!-- Cinta de marca -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track"></div>
+    </div>
+
     <!-- Listado -->
     <section id="autos" class="section">
       <div class="section-head">
         <p class="eyebrow">Stock disponible</p>
-        <h2>Nuestros autos</h2>
+        <h2 data-split>Nuestros autos<i class="h-dot"></i></h2>
       </div>
       <div class="grid"></div>
+    </section>
+
+    <!-- Cómo trabajamos -->
+    <section id="como" class="how">
+      <div class="how-mark" aria-hidden="true">CH<i></i></div>
+      <div class="how-inner">
+        <p class="eyebrow light">La experiencia CH</p>
+        <h2 data-split>Así de simple<i class="h-dot"></i></h2>
+        <div class="steps">
+          <article class="step" data-reveal>
+            <span class="step-n">C</span>
+            <h3>Elegís</h3>
+            <p>Mirá el stock acá y escribinos por el auto que te guste.</p>
+          </article>
+          <article class="step" data-reveal>
+            <span class="step-n">H</span>
+            <h3>Lo ves</h3>
+            <p>Coordinamos para que lo veas en persona y lo pruebes.</p>
+          </article>
+          <article class="step" data-reveal>
+            <span class="step-n step-dot"><i></i></span>
+            <h3>Te lo llevás</h3>
+            <p>Te acompañamos con los papeles hasta que salís manejando.</p>
+          </article>
+        </div>
+      </div>
     </section>
 
     <!-- Contacto -->
     <section id="contacto" class="contact">
       <div class="contact-inner">
-        <div>
-          <p class="eyebrow light">Hablemos</p>
-          <h2>¿Encontraste el tuyo?</h2>
-          <p class="contact-text">Escribinos y te respondemos al toque. Tomamos tu usado y te ayudamos con la financiación.</p>
+        <div data-reveal>
+          <p class="eyebrow">Hablemos</p>
+          <h2 data-split>¿Encontraste el tuyo?</h2>
+          <p class="contact-text">Escribinos y te respondemos al toque.</p>
         </div>
         <div class="contact-cards">
-          <a class="contact-card js-whatsapp" href="#" target="_blank" rel="noopener"><span>WhatsApp</span><strong class="js-whatsapp-text">+54 9 11 0000-0000</strong></a>
-          <a class="contact-card js-instagram" href="#" target="_blank" rel="noopener"><span>Instagram</span><strong class="js-instagram-text">@chmotors</strong></a>
-          <div class="contact-card"><span>Dirección</span><strong class="js-direccion-text">Completar dirección</strong></div>
+          <a class="contact-card js-whatsapp" href="#" target="_blank" rel="noopener" data-reveal data-cursor="Escribinos"><span>WhatsApp</span><strong class="js-whatsapp-text"></strong></a>
+          <a class="contact-card js-instagram" href="#" target="_blank" rel="noopener" data-reveal data-cursor="Seguinos"><span>Instagram</span><strong class="js-instagram-text"></strong></a>
+          <div class="contact-card" data-reveal><span>Dirección</span><strong class="js-direccion-text"></strong></div>
         </div>
       </div>
+      <div class="big-logo" aria-hidden="true">
+        <span class="bl-top">CH<i></i></span>
+        <span class="bl-motors">MOTORS.</span>
+      </div>
       <footer class="footer">
-        <span class="logo logo-light"><span class="logo-ch">CH<span class="dot">.</span></span><span class="logo-motors">MOTORS.</span></span>
         <small>© <span class="js-year"></span> CH MOTORS</small>
+        <a href="#inicio">Volver arriba ↑</a>
       </footer>
     </section>
   </main>
@@ -121,6 +175,7 @@
     <svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z" fill="currentColor"/></svg>
   </a>
 
+  <script src="js/vendor/lenis.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
 </body>
