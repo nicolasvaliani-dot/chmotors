@@ -754,7 +754,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .service-link:after{content:"";position:absolute;inset:0}
 .service-link{padding-bottom:5px;border-bottom:1px solid #ffffff96}
 .service,.sold-card,.plan,.contact-card,.quote-form,.compare{border-radius:14px}
-.cmp-row span:nth-child(2){text-decoration:none;color:#676a86}
+.cmp-row span:nth-child(2){color:#7a7d98;text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:rgba(122,125,152,.55)}
 .cmp-row{font-size:16px}
 .footer-admin{opacity:.92}
 .scarce i,.sold-badge i{display:none}
