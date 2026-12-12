@@ -1,121 +1,199 @@
 (() => {
-  const CFG = window.CH_CONFIG || {};
-  const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-
-  /* ---------- Dibujo de autos de ejemplo (cuando no hay foto) ---------- */
-  const BODIES = {
-    sedan: {
-      body: "M60,200 L60,172 Q62,152 92,146 L205,134 Q255,92 330,82 L480,80 Q542,84 592,130 L700,146 Q746,154 750,182 L752,204 Q750,215 735,215 L662,215 A62,62 0 0 0 538,215 L272,215 A62,62 0 0 0 148,215 L80,215 Q60,214 60,200 Z",
-      glass: ["M228,137 Q268,100 336,92 L398,92 L398,137 Z", "M412,92 L476,92 Q524,96 562,137 L412,137 Z"],
-      wheels: [[210, 215], [600, 215]], r: 50, light: [700, 160], tail: [66, 168]
-    },
-    hatch: {
-      body: "M70,202 L70,162 Q72,136 102,120 Q162,82 232,76 L452,74 Q512,80 572,130 L690,148 Q736,156 740,184 L742,205 Q740,215 725,215 L652,215 A60,60 0 0 0 532,215 L264,215 A60,60 0 0 0 144,215 L88,215 Q70,214 70,202 Z",
-      glass: ["M112,128 Q162,92 226,86 L332,86 L332,132 L108,134 Z", "M346,86 L446,86 Q500,90 546,132 L346,132 Z"],
-      wheels: [[204, 215], [592, 215]], r: 48, light: [690, 162], tail: [76, 150]
-    },
-    pickup: {
-      body: "M40,198 L40,140 L388,138 Q422,74 472,70 L560,70 Q602,72 632,125 L722,140 Q766,148 768,178 L770,205 Q768,218 750,218 L692,218 A66,66 0 0 0 560,218 L252,218 A66,66 0 0 0 120,218 L55,218 Q40,217 40,198 Z",
-      glass: ["M410,132 Q432,84 470,80 L506,80 L506,132 Z", "M520,80 L556,80 Q592,84 614,132 L520,132 Z"],
-      wheels: [[186, 218], [626, 218]], r: 54, light: [724, 156], tail: [46, 150],
-      extra: '<path d="M40,141 L388,141" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M380,142 L380,210" stroke="rgba(0,0,0,.18)" stroke-width="2"/>'
-    }
-  };
-
-  let uid = 0;
-  function carSVG(auto) {
-    const b = BODIES[auto.carroceria] || BODIES.sedan;
-    const c = auto.color || "#2e2d74";
-    const id = "g" + (++uid);
-    const R = b.r + 12;
-    const well = ([x, y]) => `<path d="M${x - R},${y} A${R},${R} 0 0 1 ${x + R},${y} Z" fill="#0d0d14"/>`;
-    const wheel = ([x, y]) => `
-      <g class="wheel">
-        <circle cx="${x}" cy="${y}" r="${b.r}" fill="#121218"/>
-        <circle cx="${x}" cy="${y}" r="${b.r * .62}" fill="url(#${id}rim)"/>
-        ${[0, 72, 144, 216, 288].map(a => `<rect x="${x - 3.5}" y="${y - b.r * .6}" width="7" height="${b.r * .6}" rx="3" fill="#2a2a34" transform="rotate(${a} ${x} ${y})"/>`).join("")}
-        <circle cx="${x}" cy="${y}" r="${b.r * .14}" fill="#c9cad4"/>
-      </g>`;
-    return `
-    <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
-          <stop offset=".18" stop-color="${c}" stop-opacity="1"/>
-          <stop offset=".62" stop-color="${c}"/>
-          <stop offset="1" stop-color="#000" stop-opacity=".55"/>
-        </linearGradient>
-        <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-          <stop offset=".5" stop-color="#fff" stop-opacity=".35"/>
-          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-        </linearGradient>
-        <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#3b3f58"/><stop offset="1" stop-color="#0f1018"/>
-        </linearGradient>
-        <radialGradient id="${id}rim"><stop offset="0" stop-color="#e9eaf1"/><stop offset="1" stop-color="#8d8f9c"/></radialGradient>
-        <clipPath id="${id}c"><path d="${b.body}"/></clipPath>
-      </defs>
-      <path d="${b.body}" fill="${c}"/>
-      <path d="${b.body}" fill="url(#${id}b)"/>
-      <g clip-path="url(#${id}c)"><rect x="0" y="150" width="800" height="6" fill="url(#${id}s)"/><rect x="0" y="196" width="800" height="30" fill="#000" opacity=".22"/></g>
-      ${b.glass.map(g => `<path d="${g}" fill="url(#${id}g)"/>`).join("")}
-      ${b.extra || ""}
-      <rect x="${b.light[0]}" y="${b.light[1]}" width="38" height="8" rx="4" fill="#f4f6ff"/>
-      <rect x="${b.tail[0]}" y="${b.tail[1]}" width="16" height="10" rx="3" fill="#d4213d"/>
-      ${b.wheels.map(well).join("")}
-      ${b.wheels.map(wheel).join("")}
-    </svg>`;
+  "use strict";
+  const CFG=window.CH_CONFIG||{}, src=window.CH_SRC, catalogue=window.CH_STUDIO;
+  const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer=matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const fmtKm=n=>(Number(n)||0).toLocaleString('es-AR')+' km';
+  const waLink=txt=>'https://wa.me/'+(CFG.whatsapp||'')+'?text='+encodeURIComponent(txt);
+  const stage=$('.stage'),carsEl=$('.cars'),modelEl=$('.model'),brandEl=$('.brand-inner'),viewer=$('#viewer');
+  const strip=$('.model-strip'),hoodButton=$('.switch-hood'),inspection=$('.inspection'),lightsButton=$('.switch-lights');
+  const indexStr=n=>String(n).padStart(2,'0');
+  let pendingAction=null,rear=null;
+  let lenis=null,idx=0,carEl=null,hood=null,autos=[],firstShown=false,busy=false,lit=true,night=false;
+  let timer=null,progress=null,playing=!reduce,stageVisible=true,drag=null,queued=null,hidePanel,enterMotion;
+  const current=()=>autos[idx].plan;
+  const HOT=9000;
+  function illumination(p){
+    return '<svg class="lights" viewBox="0 0 '+p.w+' '+p.h+'" aria-hidden="true">'+
+      p.tracks.map((s,i)=>'<path class="tube" pathLength="1" style="--i:'+i+'" d="'+s+'"/>').join('')+
+      '</svg>'+p.rays.map(([x,y,r,a],i)=>'<i class="glow" style="--i:'+i+';left:'+(x/p.w*100)+'%;top:'+(y/p.h*100)+'%;width:'+(r*3.8/p.w*100)+'%;--a:'+a+'"></i>').join('');
   }
-
-  function carMarkup(auto) {
-    if (!auto.imagen) return carSVG(auto);
-    const img = esc(auto.imagen);
-    // Luces: cada una [x, y, tamaño] como fracción del ancho/alto de la foto recortada
-    const lamps = (auto.luces || []).map(([x, y, t, d], i) => `<i class="lamp" style="left:${x * 100}%;top:${y * 100}%;width:${t * 220}%;--d:${d ?? i * .06}s"></i>`).join("");
-    const open = auto.abierto ? `<img class="car-open" src="${esc(auto.abierto)}" alt="" draggable="false"/>` : "";
-    return `<div class="car-body" style="--r:${Number(auto.proporcion) || 2.13}">
-      <img class="car-img" src="${img}" alt="${esc(auto.marca)} ${esc(auto.modelo)}" draggable="false"/>${open}
-      <span class="sweep" style="-webkit-mask-image:url(${img});mask-image:url(${img})"></span>
-      <span class="lamps" style="-webkit-mask-image:url(${img});mask-image:url(${img})">${lamps}</span>
-    </div>`;
-  }
-
-  const fmtKm = n => (Number(n) || 0).toLocaleString("es-AR") + " km";
-  const waLink = txt => `https://wa.me/${CFG.whatsapp || ""}?text=${encodeURIComponent(txt)}`;
-  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  /* ---------- Estado ---------- */
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  let autos = [];
-  let idx = 0;
-  let busy = false;
-  let lenis = null;
-  const stage = $(".stage");
-  const carsEl = $(".cars");
-  const modelEl = $(".model");
-  const brandEl = $(".brand-inner");
-  let carEl = null;
-
-  const WHEEL_TURN = 1500; // grados que giran las ruedas al cruzar la pantalla
-
   function makeCar(a) {
-    const el = document.createElement("div");
-    el.className = "car";
-    el.innerHTML = carMarkup(a);
+    const el=document.createElement('div'),p=a.plan;
+    el.className='car '+p.key;
+    el.innerHTML='<div class="car-body" style="--r:'+p.w+'/'+p.h+'">'+
+      '<div class="floor-shade"></div><div class="beams"></div><div class="reflection"><img alt="" draggable="false"></div>'+
+      '<img class="car-img" alt="'+esc(a.marca+' '+p.model)+'" draggable="false">'+
+      '<span class="sweep"></span><canvas class="mechanism" hidden aria-hidden="true"></canvas>'+illumination(p)+
+      '<button type="button" class="pin" title="Tocá o arrastrá para mover el capot" aria-label="Abrir capot de '+esc(p.car)+'" aria-expanded="false"><span></span></button></div>';
+    if(p.key==='corvette'){
+      const b=document.createElement('button');b.type='button';b.className='rear-pin';
+      b.setAttribute('aria-label','Abrir portón trasero del Corvette');b.setAttribute('aria-expanded','false');
+      b.title='Ver motor · Portón trasero';b.innerHTML='<span></span>';
+      $('span',b).append($('.show-engine .ico').cloneNode(true));
+      $('.car-body',el).append(b);
+      b.addEventListener('click',e=>{
+        if(b.dataset.moved&&e.detail){delete b.dataset.moved;return}
+        if(el===carEl)toggleRear(!rear.open);
+      });
+    }
+    const url=src(a.imagen);$$('img',el).forEach(i=>i.src=url);
+    $('.sweep',el).style.maskImage='url("'+url+'")';
     carsEl.appendChild(el);
+    const pin=$('.pin',el);
+    pin.addEventListener('click',e=>{
+      if(pin.dataset.moved && e.detail){delete pin.dataset.moved;return}
+      if(el===carEl)toggleHood(!hood.open);
+    });
     return el;
   }
-
+  function createStrip(){
+    autos.forEach((a,i)=>{
+      const b=document.createElement('button');b.type='button';
+      b.setAttribute('aria-label','Mostrar '+a.marca+' '+a.modelo);
+      b.innerHTML='<img alt="" draggable="false"><span>'+esc(a.modelo)+'</span>';
+      $('img',b).src=src(a.imagen);
+      b.addEventListener('click',()=>go(i,0,true));strip.append(b);
+    });
+  }
+  function info(a){
+    $('.counter .cur').textContent=indexStr(idx+1);
+    $('.counter .tot').textContent=indexStr(autos.length);
+    $$('.model-strip button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
+    stage.dataset.model=a.plan.key;
+    const connect=$('.ask-car');
+    connect.href=waLink('Hola, CH Motors. Me interesa el '+a.marca+' '+a.modelo+'. ¿Tienen una unidad disponible o pueden ayudarme a buscar una?');
+    connect.title='Consultar por el '+a.marca+' '+a.modelo+' por WhatsApp';
+    modelEl.setAttribute('aria-label',a.marca+' '+a.modelo);
+    lightsButton.setAttribute('aria-pressed',String(lit));
+    const motor=$('.show-engine');
+    if(a.plan.key==='corvette')motor.setAttribute('aria-expanded','false');else motor.removeAttribute('aria-expanded');
+    $('span',motor).textContent='Ver motor';
+    dataPanel(a,false);
+  }
+  function dataPanel(a,isRear){
+    if(isRear){
+      const photo=a.plan.album[a.plan.engine];
+      $('h2',inspection).textContent='V8 central';
+      $('p',inspection).textContent='El portón de vidrio del Stingray Coupé da acceso al V8 de 6,2 litros detrás de los asientos.';
+      $('.inspect-img').src=src(photo.file);$('.inspect-img').alt='Motor V8 LT2 del Stingray · Foto de referencia';
+      inspection.setAttribute('aria-label','Detalle del motor central');
+      return;
+    }
+    inspection.setAttribute('aria-label','Detalle del capot');
+    $('h2',inspection).textContent=a.plan.about;
+    $('p',inspection).textContent=a.plan.caption;
+    $('.inspect-img').src=src(a.plan.album[1].file);
+    $('.inspect-img').alt=a.plan.about+' · Foto de referencia';
+  }
+  function cancel(){clearTimeout(timer);progress?.cancel();progress=null}
+  function schedule(){
+    cancel();
+    if(!playing||busy||!firstShown||!stageVisible||document.hidden||viewer.open||drag||hood?.open||rear?.open||autos.length<2)return;
+    const bar=$('.counter .bar i');
+    progress=bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:HOT,fill:'forwards'});
+    timer=setTimeout(()=>go(idx+1,1,false),HOT);
+  }
+  function autoPlay(next){
+    playing=next;
+    const btn=$('.play-toggle');
+    btn.classList.toggle('paused',!playing);stage.classList.toggle('paused',!playing);
+    btn.title=playing?'Pausar pase automático':'Iniciar pase automático';
+    btn.setAttribute('aria-label',btn.title);
+    if(playing && hood?.open) toggleHood(false,false);
+    if(playing && rear?.open) toggleRear(false,false);
+    schedule();
+  }
+  function arrive(el){
+    el.classList.toggle('lit',lit);el.classList.add('arrived');
+    stage.classList.remove('moving','swapping');
+    busy=false;
+    if(queued){const req=queued;queued=null;if(req[0]!==idx){go(...req);return}}
+    if(pendingAction){const action=pendingAction;pendingAction=null;action();return}
+    schedule();
+  }
+  function closePanel(instant=false){
+    stage.classList.remove('inspecting');clearTimeout(hidePanel);
+    inspection.inert=true;
+    if(instant||reduce)inspection.hidden=true;
+    else hidePanel=setTimeout(()=>inspection.hidden=true,480);
+  }
+  function showPanel(){
+    clearTimeout(hidePanel);inspection.inert=false;inspection.hidden=false;
+    void inspection.offsetWidth;stage.classList.add('inspecting');
+  }
+  function toggleRear(open,pause=true,instant=false){
+    if(!rear)return;
+    if(busy){if(pause){autoPlay(false);pendingAction=()=>toggleRear(open)}return}
+    if(pause)autoPlay(false);
+    if(open&&hood?.open)toggleHood(false,false);
+    rear.animate(open,instant||reduce);
+    carEl.classList.toggle('rear-open',open);
+    const trigger=$('.show-engine'),handle=$('.rear-pin',carEl);
+    handle.setAttribute('aria-label',(open?'Cerrar':'Abrir')+' portón trasero del Corvette');
+    handle.title=open?'Cerrar portón':'Ver motor · Portón trasero';
+    [trigger,handle].forEach(b=>b.setAttribute('aria-expanded',String(open)));
+    $('span',trigger).textContent=open?'Cerrar portón':'Ver motor';
+    if(open){dataPanel(autos[idx],true);showPanel()}else if(!hood?.open)closePanel(instant);
+    $('#announce').textContent=open?'Portón trasero abierto. '+$('p',inspection).textContent:'Portón trasero cerrado';
+  }
+  function toggleHood(open,pause=true,instant=false){
+    if(!hood)return;
+    if(busy){if(pause){autoPlay(false);pendingAction=()=>toggleHood(open)}return}
+    if(pause)autoPlay(false);
+    if(open&&rear?.open)toggleRear(false,false);
+    const pin=$('.pin',carEl);
+    hood.animate(open,instant||reduce);
+    carEl.classList.toggle('open',open);
+    $('span',hoodButton).textContent=open?'Cerrar capot':'Abrir capot';
+    hoodButton.setAttribute('aria-expanded',String(open));
+    pin.setAttribute('aria-label',(open?'Cerrar':'Abrir')+' capot de '+current().car);
+    pin.setAttribute('aria-expanded',String(open));
+    if(open){
+      dataPanel(autos[idx],false);showPanel();
+    } else if(!rear?.open)closePanel(instant);
+    $('#announce').textContent=open?current().about+'. '+current().caption:'Capot cerrado';
+  }
+  function go(to,dir,manual=false,fromPx=0) {
+    if(!autos.length||viewer.open)return;
+    if(manual)autoPlay(false);
+    to=(to+autos.length)%autos.length;
+    if(busy){queued=[to,dir,manual];pendingAction=null;return}
+    if(to===idx)return;
+    if(!dir)dir=to>idx?1:-1;
+    cancel();drag=null;
+    if(hood.open||hood.value>0)toggleHood(false,false,true);
+    hood.stop();
+    if(rear?.open||rear?.value>0)toggleRear(false,false,true);
+    rear?.stop();
+    const old=carEl;
+    busy=true;stage.classList.add('swapping','moving');
+    const W=innerWidth+Math.min(500,carsEl.offsetWidth*.5),dur=reduce?1:1230;
+    const o={duration:dur,easing:'cubic-bezier(.76,0,.24,1)',fill:'forwards'};
+    old.inert=true;old.classList.remove('lit','arrived','open');old.style.transform='';
+    old.animate([{transform:'translate3d('+fromPx+'px,0,0)'},{transform:'translate3d('+(-dir*W)+'px,0,0)'}],o).onfinish=()=>old.remove();
+    exitTitle(dir);idx=to;
+    const a=autos[idx],neo=makeCar(a);carEl=neo;
+    hood=CHBonnet.attach(neo,a.plan);rear=CHBonnet.hatch(neo,a.plan);
+    const anim=neo.animate([{transform:'translate3d('+(dir*W+fromPx)+'px,0,0)'},{transform:'translate3d(0,0,0)'}],o);
+    const swap=()=>{info(a);setTitle(a,dir);stage.classList.remove('swapping')};
+    if(reduce)swap();else setTimeout(swap,dur*.44);
+    anim.onfinish=()=>{anim.cancel();if(!reduce)settle(neo);arrive(neo)};
+  }
+  function firstCar(){
+    if(firstShown||!autos.length)return;
+    firstShown=true;
+    const a=autos[0];carEl=makeCar(a);info(a);
+    hood=CHBonnet.attach(carEl,a.plan);rear=CHBonnet.hatch(carEl,a.plan);setTitle(a,1);
+    if(reduce){arrive(carEl);return}
+    stage.classList.add('moving');busy=true;
+    enterMotion=carEl.animate([{transform:'translate3d('+(innerWidth*1.1)+'px,0,0)'},{transform:'none'}],{duration:1380,delay:70,easing:'cubic-bezier(.12,.85,.22,1)',fill:'backwards'});
+    enterMotion.onfinish=()=>{settle(carEl);arrive(carEl);enterMotion=null};
+  }
   function splitModel(text) {
     return [...text].map(ch => ch === " " ? '<span class="sp"></span>' : `<span class="ch">${esc(ch)}</span>`).join("");
-  }
-
-  function fillInfo(a) {
-    $(".counter .cur").textContent = String(idx + 1).padStart(2, "0");
-    $(".counter .tot").textContent = String(autos.length).padStart(2, "0");
   }
 
   /* Letras: entran desde el lado del que viene el auto, una por una */
@@ -161,11 +239,6 @@
     });
   }
 
-  /* Ruedas que giran según cuánto se mueve el auto */
-  function rollWheels(car, fromDeg, toDeg, opts) {
-    $$(".wheel", car).forEach(w => w.animate([{ transform: `rotate(${fromDeg}deg)` }, { transform: `rotate(${toDeg}deg)` }], opts));
-  }
-
   function settle(car) {
     car.animate([
       { transform: "translateY(0) rotate(0)" },
@@ -173,129 +246,6 @@
       { transform: "translateY(-1px) rotate(-.1deg)", offset: .7 },
       { transform: "translateY(0) rotate(0)" }
     ], { duration: 800, easing: "cubic-bezier(.16,1,.3,1)", composite: "add" });
-  }
-
-  /* Pase automático: cada AUTO ms pasa al siguiente auto */
-  const AUTO = 5200;
-  let autoT = 0, barAnim = null, stageVisible = true, holding = false;
-  function schedule() {
-    clearTimeout(autoT);
-    barAnim?.cancel();
-    if (reduce || holding || !stageVisible || document.hidden || autos.length < 2) return;
-    barAnim = $(".counter .bar i").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: AUTO, easing: "linear", fill: "forwards" });
-    autoT = setTimeout(() => go(idx + 1, 1), AUTO);
-  }
-  function pauseAuto() { clearTimeout(autoT); barAnim?.cancel(); }
-
-  /* Al llegar: se prenden las luces, pasa un reflejo y (si hay foto) se abre */
-  function arrive(car) {
-    if (reduce) return;
-    car.classList.add("lit");
-    if (car.querySelector(".car-open")) {
-      setTimeout(() => car.classList.add("open"), 1500);
-      setTimeout(() => car.classList.remove("open"), 4200);
-    }
-  }
-
-  function go(to, dir, fromPx = 0) {
-    if (busy || !autos.length) return;
-    to = (to + autos.length) % autos.length;
-    if (to === idx && !fromPx) return;
-    if (!dir) dir = to > idx ? 1 : -1;
-    busy = true;
-    pauseAuto();
-    stage.classList.add("swapping", "moving");
-
-    // Los dos autos se mueven juntos, como un paneo de cámara: nunca se pisan
-    const W = innerWidth * 1.1 + carsEl.offsetWidth * .5;
-    const dur = reduce ? 1 : 1400;
-    const o = { duration: dur, easing: "cubic-bezier(.76,0,.24,1)", fill: "forwards" };
-    const old = carEl;
-    old.style.transform = "";
-    old.classList.remove("lit", "open");
-    old.animate([{ transform: `translate3d(${fromPx}px,0,0)` }, { transform: `translate3d(${-dir * W}px,0,0)` }], o).onfinish = () => old.remove();
-    exitTitle(dir);
-
-    idx = to;
-    const a = autos[idx];
-    const neo = makeCar(a);
-    carEl = neo;
-    const inAnim = neo.animate([{ transform: `translate3d(${dir * W + fromPx}px,0,0)` }, { transform: "translate3d(0,0,0)" }], o);
-
-    setTimeout(() => {
-      fillInfo(a);
-      setTitle(a, dir);
-      stage.classList.remove("swapping");
-    }, reduce ? 0 : 600);
-
-    inAnim.onfinish = () => {
-      inAnim.cancel();
-      stage.classList.remove("moving");
-      if (!reduce) settle(neo);
-      arrive(neo);
-      busy = false;
-      schedule();
-    };
-  }
-
-  function closeDetail() {}
-
-  /* ---------- Arrastrar / deslizar ---------- */
-  function enableDrag() {
-    let startX = 0, startY = 0, dx = 0, dragging = false, decided = false, startT = 0;
-    const down = e => {
-      if (busy || e.target.closest("a,button")) return;
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      dragging = true; decided = false; startX = e.clientX; startY = e.clientY; dx = 0; startT = performance.now();
-    };
-    const move = e => {
-      if (!dragging) return;
-      const mx = e.clientX - startX, my = e.clientY - startY;
-      if (!decided) {
-        if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
-        decided = true;
-        if (Math.abs(my) > Math.abs(mx)) { dragging = false; return; } // scroll vertical
-        stage.setPointerCapture?.(e.pointerId);
-        stage.classList.add("moving");
-        holding = true; pauseAuto();
-      }
-      dx = mx;
-      carEl.style.transform = `translate3d(${dx}px,0,0)`;
-      $$(".ch", modelEl).forEach(c => { c.style.transition = "transform .25s ease-out"; c.style.transitionDelay = "0s"; c.style.transform = `translateX(${dx * .12}px)`; });
-    };
-    const up = () => {
-      if (!dragging) return;
-      dragging = false;
-      if (!decided) return;
-      const v = Math.abs(dx) / (performance.now() - startT);
-      const from = dx;
-      holding = false;
-      if (Math.abs(dx) > innerWidth * .12 || (Math.abs(dx) > 30 && v > .5)) {
-        const d = dx < 0 ? 1 : -1;
-        go(idx + d, d, from);
-      } else {
-        // vuelve a su lugar con rebote
-        carEl.style.transform = "";
-        carEl.animate([{ transform: `translate3d(${from}px,0,0)` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.34,1.56,.64,1)" });
-        $$(".ch", modelEl).forEach(c => { c.style.transition = "transform .7s cubic-bezier(.34,1.56,.64,1)"; c.style.transform = "none"; });
-        stage.classList.remove("moving");
-        schedule();
-      }
-    };
-    stage.addEventListener("pointerdown", down);
-    stage.addEventListener("pointermove", move);
-    stage.addEventListener("pointerup", up);
-    stage.addEventListener("pointercancel", up);
-    stage.style.touchAction = "pan-y";
-    $$("img, svg", stage).forEach(el => el.setAttribute("draggable", "false"));
-
-    let wheelLock = 0;
-    stage.addEventListener("wheel", e => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 20 && Date.now() > wheelLock) {
-        wheelLock = Date.now() + 1300;
-        go(idx + (e.deltaX > 0 ? 1 : -1), e.deltaX > 0 ? 1 : -1);
-      }
-    }, { passive: true });
   }
 
   /* ---------- Vendidos y stock ---------- */
@@ -357,28 +307,6 @@
     $(".js-year").textContent = new Date().getFullYear();
   }
 
-  /* ---------- Formulario de cotización -> WhatsApp ---------- */
-  function quoteForm() {
-    const form = $(".quote-form");
-    if (!form) return;
-    const link = $(".js-quote");
-    const build = () => {
-      const f = Object.fromEntries(new FormData(form));
-      const accion = { vender: "vender", consignar: "dejar en consignación", comprar: "comprar" }[f.tipo] || "vender";
-      const auto = [f.marca, f.modelo].filter(Boolean).join(" ") || "(completar)";
-      const lineas = [
-        `Hola CH MOTORS!${f.nombre ? " Soy " + f.nombre + "." : ""}`,
-        f.tipo === "comprar" ? `Estoy buscando para comprar: ${auto}` : `Quiero ${accion} mi auto: ${auto}`,
-        f.anio ? `Año: ${f.anio}` : "",
-        f.km ? `Kilómetros: ${(Number(String(f.km).replace(/\D/g, "")) || f.km).toLocaleString("es-AR")}` : ""
-      ].filter(Boolean);
-      link.href = waLink(lineas.join("\n"));
-    };
-    form.addEventListener("input", build);
-    form.addEventListener("submit", e => e.preventDefault());
-    build();
-  }
-
   /* ---------- Números que cuentan hacia arriba ---------- */
   function counters() {
     const io = new IntersectionObserver(es => es.forEach(en => {
@@ -407,73 +335,6 @@
     });
   }
 
-  /* ---------- Cursor ---------- */
-  const cursor = { el: $(".cursor"), label: $(".cursor-label"), x: -100, y: -100, tx: -100, ty: -100 };
-  function enableCursor() {
-    if (!finePointer) return;
-    addEventListener("pointermove", e => {
-      cursor.tx = e.clientX; cursor.ty = e.clientY;
-      cursor.el.classList.add("on");
-      const t = e.target.closest("[data-cursor], a, button");
-      const lbl = t && t.dataset.cursor;
-      const inDetail = false;
-      cursor.el.classList.toggle("big", !!lbl && !inDetail);
-      cursor.el.classList.toggle("hide", !!t && !lbl && t !== stage);
-      cursor.label.textContent = lbl && !inDetail ? lbl : "";
-      cursor.el.classList.toggle("light", !!e.target.closest(".how, .marquee"));
-    });
-    document.addEventListener("pointerleave", () => cursor.el.classList.remove("on"));
-  }
-
-  /* ---------- Bucle de animación: parallax, scroll, cinta, cursor ---------- */
-  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-  let L = null; // elementos que se mueven en cada cuadro
-  function loop() {
-    if (!L) L = { par: $(".par"), title: $(".title-par"), mark: $(".stage-mark"), track: $(".marquee-track"), how: $(".how-mark"), bl: $(".big-logo"), bn: $(".banner"), bnImg: $(".banner-img") };
-    const sy = lenis ? lenis.scroll : scrollY;
-    const vel = lenis ? lenis.velocity : 0;
-    const H = innerHeight;
-
-    // Vitrina: solo mientras se ve
-    const p = Math.min(1, Math.max(0, sy / H));
-    if (p < 1) {
-      if (finePointer) {
-        mouse.sx += (mouse.x - mouse.sx) * .06;
-        mouse.sy += (mouse.y - mouse.sy) * .06;
-      }
-      L.par.style.transform = `translate3d(${mouse.sx * 18 - p * innerWidth * .2}px, ${mouse.sy * 8 + p * H * .12}px, 0) scale(${1 - p * .08})`;
-      L.title.style.transform = `translate3d(${mouse.sx * -12}px, ${mouse.sy * -6 - p * H * .22}px, 0)`;
-      L.title.style.opacity = String(1 - p * 1.3);
-      L.mark.style.transform = `translate3d(${mouse.sx * -30}px, ${p * H * -.15}px, 0)`;
-    }
-
-    // Cinta: velocidad base + empuje del scroll
-    if (marquee.w) {
-      const target = 1 + Math.min(Math.abs(vel) * .35, 14);
-      marquee.speed += (target * (vel < 0 ? -1 : 1) - marquee.speed) * .08;
-      marquee.x -= marquee.speed;
-      if (marquee.x <= -marquee.w) marquee.x += marquee.w;
-      if (marquee.x > 0) marquee.x -= marquee.w;
-      L.track.style.transform = `translate3d(${marquee.x}px,0,0)`;
-    }
-
-    // Logos grandes y banner que se mueven con el scroll (solo si están en pantalla)
-    const howR = L.how.parentElement.getBoundingClientRect();
-    if (howR.bottom > 0 && howR.top < H) L.how.style.transform = `translate3d(${(howR.top / H) * -120}px, -50%, 0)`;
-    const blR = L.bl.getBoundingClientRect();
-    if (blR.top < H && blR.bottom > 0) L.bl.style.transform = `translate3d(0, ${Math.max(0, (blR.top - H * .45)) * .25}px, 0)`;
-    const bnR = L.bn.getBoundingClientRect();
-    if (bnR.bottom > 0 && bnR.top < H) L.bnImg.style.transform = `translate3d(0, ${(bnR.top / H) * -12}%, 0) scale(1.05)`;
-
-    // Cursor con retardo suave
-    if (finePointer) {
-      cursor.x += (cursor.tx - cursor.x) * .2;
-      cursor.y += (cursor.ty - cursor.y) * .2;
-      cursor.el.style.transform = `translate3d(${cursor.x}px, ${cursor.y}px, 0)`;
-    }
-    requestAnimationFrame(loop);
-  }
-
   /* ---------- Intro: el logo aparece y la cámara entra por el punto ---------- */
   function intro() {
     const box = $("#intro");
@@ -497,8 +358,8 @@
     const opt = (duration, delay, easing = E) => ({ duration, delay, easing, fill: "forwards" });
     c.animate([{ opacity: 0, transform: "translateY(35%)" }, { opacity: 1, transform: "none" }], opt(900, 100));
     h.animate([{ opacity: 0, transform: "translateY(35%)" }, { opacity: 1, transform: "none" }], opt(900, 220));
-    dot.animate([{ transform: "scale(0)" }, { transform: "scale(1.35)", offset: .6 }, { transform: "scale(1)" }], opt(700, 620));
-    motors.animate([{ opacity: 0, letterSpacing: "1.1em" }, { opacity: 1, letterSpacing: ".5em" }], opt(1100, 700));
+    dot.animate([{ transform: "scale(0)" }, { transform: "scale(1.35)", offset: .6 }, { transform: "scale(1)" }], opt(620, 420));
+    motors.animate([{ opacity: 0, letterSpacing: "1.1em" }, { opacity: 1, letterSpacing: ".5em" }], opt(800, 450));
 
     setTimeout(() => {
       if (done) return;
@@ -509,7 +370,7 @@
       const far = Math.max(Math.hypot(cx, cy), Math.hypot(innerWidth - cx, cy), Math.hypot(cx, innerHeight - cy), Math.hypot(innerWidth - cx, innerHeight - cy));
       const scale = (far / (dr.width / 2)) * 1.08;
       motors.animate([{ opacity: 1 }, { opacity: 0 }], opt(300, 0, "ease-out"));
-      const zoom = logo.animate([{ transform: "scale(1)" }, { transform: `scale(${scale})` }], { duration: 1250, easing: "cubic-bezier(.8,0,.2,1)", fill: "forwards" });
+      const zoom = logo.animate([{ transform: "scale(1)" }, { transform: `scale(${scale})` }], { duration: 860, easing: "cubic-bezier(.8,0,.2,1)", fill: "forwards" });
       zoom.onfinish = () => {
         if (done) return;
         // Ya estamos "dentro" del punto: pantalla índigo. Se abre un círculo y aparece la página.
@@ -517,7 +378,7 @@
         logo.style.visibility = "hidden";
         document.body.classList.remove("is-intro");
         firstCar();
-        const t0 = performance.now(), D = 1000;
+        const t0 = performance.now(), D = 760;
         const step = now => {
           if (done) return;
           const k = Math.min(1, (now - t0) / D);
@@ -529,108 +390,308 @@
         };
         requestAnimationFrame(step);
       };
-    }, 2050);
+    }, 1260);
   }
 
-  let firstShown = false;
-  function firstCar() {
-    if (firstShown || !autos.length) return;
-    firstShown = true;
-    const a = autos[0];
-    carEl = makeCar(a);
-    fillInfo(a);
-    setTitle(a, 1);
-    if (reduce) return;
-    // precarga las otras fotos
-    autos.slice(1).forEach(x => { if (x.imagen) { const im = new Image(); im.decoding = "async"; im.src = x.imagen; } });
-    const W = innerWidth * 1.1;
-    stage.classList.add("moving");
-    const an = carEl.animate([{ transform: `translate3d(${W}px,0,0)` }, { transform: "translate3d(0,0,0)" }], { duration: 1700, delay: 150, easing: "cubic-bezier(.12,.85,.22,1)", fill: "backwards" });
-    an.onfinish = () => { stage.classList.remove("moving"); settle(carEl); arrive(carEl); schedule(); };
+  function gestures(){
+    const finish=(e,cancelled=false)=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const d=drag;drag=null;
+      if(d.handle){
+        if(d.used){
+          d.handle.dataset.moved='1';
+          const chosen=cancelled?d.initial:d.part.value>.48;
+          if(d.part===rear)toggleRear(chosen);else toggleHood(chosen);
+          setTimeout(()=>delete d.handle.dataset.moved,250);
+        }
+        return;
+      }
+      if(!d.used){schedule();return}
+      let v=Math.abs(d.dx)/(performance.now()-d.time+1);
+      if(!cancelled&&(Math.abs(d.dx)>.12*innerWidth||(Math.abs(d.dx)>34&&v>.48))){
+        const dir=d.dx<0?1:-1;
+        go(idx+dir,dir,true,d.dx);
+      }else{
+        carEl.style.transform='';
+        if(!reduce)carEl.animate([{transform:'translateX('+d.dx+'px)'},{transform:'none'}],{duration:500,easing:'cubic-bezier(.34,1.56,.64,1)'});
+        stage.classList.remove('moving');schedule();
+      }
+    };
+    stage.addEventListener('pointerdown',e=>{
+      if(busy||!e.isPrimary||e.button!==0||!carEl)return;
+      let handle=e.target.closest('.pin, .rear-pin');
+      const part=handle?.classList.contains('rear-pin')?rear:hood;
+      if(!handle&&e.target.closest('a,button,.inspection,.stage-bottom'))return;
+      if(handle){delete handle.dataset.moved;handle.setPointerCapture(e.pointerId);autoPlay(false)}
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,handle,part,used:false,initial:part.open,start:part.value,time:performance.now()};
+      cancel();
+    });
+    stage.addEventListener('pointermove',e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const d=drag,dx=e.clientX-d.x,dy=e.clientY-d.y;
+      if(d.handle){
+        if(Math.abs(dy)>5||d.used){
+          d.used=true;
+          const span=Math.max(88,$('.car-body',carEl).clientWidth*.20);
+          d.part.set(d.start-dy/span);
+        }
+        return;
+      }
+      if(!d.used){
+        if(Math.abs(dx)+Math.abs(dy)<9)return;
+        if(Math.abs(dy)>Math.abs(dx)){drag=null;schedule();return}
+        d.used=true;stage.setPointerCapture(e.pointerId);
+        stage.classList.add('moving');autoPlay(false);
+      }
+      d.dx=dx;
+      carEl.style.transform='translate3d('+dx+'px,0,0)';
+    });
+    stage.addEventListener('pointerup',e=>finish(e));
+    stage.addEventListener('pointercancel',e=>finish(e,true));
+    stage.addEventListener('lostpointercapture',e=>{if(drag&&drag.id===e.pointerId)finish(e,true)});
+    let lock=0;
+    stage.addEventListener('wheel',e=>{
+      if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>22&&performance.now()>lock&&!busy){
+        lock=performance.now()+1400;
+        const d=Math.sign(e.deltaX);go(idx+d,d,true);
+      }
+    },{passive:true});
+    $('.prev').onclick=()=>go(idx-1,-1,true);
+    $('.next').onclick=()=>go(idx+1,1,true);
+    hoodButton.onclick=()=>{if(enterMotion)enterMotion.finish();if(enterMotion&&busy){enterMotion.onfinish=null;enterMotion=null;arrive(carEl)} toggleHood(!hood?.open)};
+    lightsButton.onclick=()=>{if(!carEl)return;autoPlay(false);lit=!lit;carEl.classList.toggle('lit',lit);lightsButton.setAttribute('aria-pressed',String(lit));$('#announce').textContent=lit?'Luces encendidas':'Luces apagadas'};
+    $('.theme').onclick=e=>{
+      night=!night;autoPlay(false);document.body.classList.toggle('night',night);
+      e.currentTarget.setAttribute('aria-pressed',String(night));
+      e.currentTarget.title=night?'Modo día':'Modo noche';
+      e.currentTarget.setAttribute('aria-label',e.currentTarget.title);
+      $('#announce').textContent=night?'Modo noche':'Modo día';
+      if(scrollY>stage.offsetHeight*.8)$('#inicio').scrollIntoView({behavior:reduce?'instant':'smooth'});
+    };
+    $('.play-toggle').onclick=()=>autoPlay(!playing);
+    autoPlay(!reduce);
+    document.addEventListener('keydown',e=>{
+      if(e.altKey||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
+      if(viewer.open)return;
+      if(e.key==='Escape'&&header.classList.contains('expanded')){menu(false);$('.hamburger').focus();return}
+      if(!stageVisible||!firstShown||document.body.classList.contains('is-intro'))return;
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const sign=e.key==='ArrowRight'?1:-1;go(idx+sign,sign,true)}
+      if(e.key==='Escape'&&rear?.open){toggleRear(false);$('.show-engine').focus({preventScroll:true});return}
+      if(e.key==='Escape'&&hood.open){toggleHood(false);hoodButton.focus({preventScroll:true})}
+    });
+    new IntersectionObserver(([e])=>{stageVisible=e.intersectionRatio>=.38;schedule()},{threshold:[0,.38,1]}).observe(stage);
+    document.addEventListener('visibilitychange',schedule);
   }
-
-  /* ---------- Inicio ---------- */
-  async function init() {
-    contact();
-    if (window.Lenis && !reduce) {
-      lenis = new Lenis({ lerp: .085, wheelMultiplier: .95, smoothWheel: true });
-      const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
-      requestAnimationFrame(raf);
-      $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
-        const id = a.getAttribute("href") || "";
-        if (id.length < 2 || id[0] !== "#") return;
-        const t = document.querySelector(id);
-        if (!t) return;
-        e.preventDefault();
-        lenis.scrollTo(t, { duration: 1.4, offset: id === "#inicio" ? 0 : -60 });
+  function album(){
+    let pic=0,zoom=false,initialFocus,sx=0,sy=0,dx=0,dy=0,px=0,py=0,pressed=false,travel=false;
+    const frame=$('.v-pan'),img=$('img',frame),rail=$('.v-rail'),zoomBtn=$('.v-zoom');
+    function pan(){
+      const maxX=Math.max(0,(img.clientWidth*2.1-frame.clientWidth)/2),maxY=Math.max(0,(img.clientHeight*2.1-frame.clientHeight)/2);
+      px=Math.min(maxX,Math.max(-maxX,px));py=Math.min(maxY,Math.max(-maxY,py));
+      img.style.transform=zoom?'translate3d('+px+'px,'+py+'px,0) scale(2.1)':'none';
+    }
+    function toggle(z,event){
+      zoom=z;
+      px=py=0;
+      if(z&&event&&event.detail){
+        const r=img.getBoundingClientRect();px=(r.left+r.width/2-event.clientX)*1.4;py=(r.top+r.height/2-event.clientY)*1.4;
+      }
+      frame.setAttribute('aria-pressed',String(z));viewer.classList.toggle('zoom',z);
+      [frame,zoomBtn].forEach(x=>x.setAttribute('aria-label',z?'Reducir foto':'Ampliar foto'));
+      pan();
+    }
+    function show(i){
+      const a=autos[idx],images=a.plan.album;
+      pic=(i+images.length)%images.length;
+      const p=images[pic];
+      toggle(false);img.src=src(p.file);img.alt=a.marca+' '+a.modelo+' · '+p.name;
+      if(!reduce)img.animate([{opacity:.25},{opacity:1}],{duration:320});
+      $('.v-caption h3').textContent=p.name;
+      $('.v-caption p').textContent=p.note||'';
+      const link=$('.v-source');
+      link.textContent=(pic?'Foto de referencia · ':'Foto de ')+p.origin;
+      if(p.source)link.href=p.source;else link.removeAttribute('href');
+      $$('button',rail).forEach((b,k)=>b.setAttribute('aria-pressed',String(pic===k)));
+    }
+    function open(i){
+      if(!carEl||viewer.open)return;
+      if(busy){autoPlay(false);pendingAction=()=>open(i);return}
+      autoPlay(false);
+      initialFocus=document.activeElement;
+      const a=autos[idx];
+      $('#viewer-car').textContent=a.marca+' '+a.plan.model;
+      rail.replaceChildren();
+      a.plan.album.forEach((v,k)=>{
+        let b=document.createElement('button');b.type='button';b.innerHTML='<img alt=""><span>'+esc(v.name)+'</span>';
+        $('img',b).src=src(v.file);b.onclick=()=>show(k);rail.append(b);
+      });
+      lenis?.stop();document.body.classList.add('viewing');
+      viewer.showModal();$('.v-close').focus({preventScroll:true});show(i);
+    }
+    const detailMotor=()=>{
+      if(busy){autoPlay(false);pendingAction=detailMotor;return}
+      if(rear)toggleRear(!rear.open);else open(current().engine);
+    };
+    $('.show-engine').onclick=detailMotor;
+    $('.show-pics').onclick=()=>open(0);
+    $('.inspection-photo').onclick=()=>open(rear?.open?current().engine:1);
+    $('.v-close').onclick=()=>viewer.close();
+    $('.v-back').onclick=()=>show(pic-1);$('.v-next').onclick=()=>show(pic+1);
+    viewer.addEventListener('close',()=>{
+      document.body.classList.remove('viewing');lenis?.start();initialFocus?.focus({preventScroll:true});toggle(false);
+    });
+    viewer.addEventListener('keydown',e=>{
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(pic+(e.key==='ArrowLeft'?-1:1))}
+      if(e.key==='Escape'&&zoom){e.preventDefault();toggle(false)}
+    });
+    zoomBtn.onclick=()=>toggle(!zoom);
+    frame.onpointerdown=e=>{if(!e.isPrimary)return;frame.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;dx=px;dy=py;pressed=true;travel=false};
+    frame.onpointermove=e=>{
+      if(!pressed||!e.isPrimary)return;
+      if(Math.abs(sx-e.clientX)+Math.abs(sy-e.clientY)>7)travel=true;
+      if(zoom&&travel){frame.classList.add('panning');px=dx+e.clientX-sx;py=dy+e.clientY-sy;pan()}
+    };
+    frame.onpointerup=e=>{
+      if(!e.isPrimary)return;pressed=false;frame.classList.remove('panning');
+      if(!zoom&&Math.abs(e.clientX-sx)>45)show(pic+(e.clientX>sx?-1:1));
+    };
+    frame.onpointercancel=()=>{pressed=false;frame.classList.remove('panning')};
+    frame.ondragstart=e=>e.preventDefault();
+    frame.onclick=e=>{if(!travel||!e.detail)toggle(!zoom,e);travel=false};
+    window.addEventListener('resize',()=>{if(viewer.open)pan()});
+  }
+  const header=$('.topbar'),hamb=$('.hamburger');
+  function menu(open){
+    header.classList.toggle('expanded',open);
+    hamb.setAttribute('aria-expanded',String(open));
+    if(open)autoPlay(false);
+  }
+  function initNav(){
+    hamb.onclick=()=>menu(!header.classList.contains('expanded'));
+    document.addEventListener('click',e=>{if(!e.target.closest('.hamburger'))menu(false)});
+    const links=$$('.nav a[href^="#"], .top-actions .valuation'), sections=links.map(a=>$(a.hash));
+    if(window.Lenis&&!reduce){
+      lenis=new Lenis({lerp:.095,wheelMultiplier:.98,smoothWheel:true});
+      $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+        if(!a.hash)return;
+        const target=$(a.hash); if(!target)return;
+        e.preventDefault();menu(false);
+        lenis.scrollTo(target,{duration:1.15,offset:a.hash==='#inicio'?0:-48});
       }));
     }
-
-    try {
-      const r = await fetch("data/autos.json", { cache: "no-store" });
-      window.__data = await r.json();
-      autos = window.__data.vitrina || [];
-    } catch (e) { autos = []; window.__data = {}; }
-
-    try { await document.fonts.ready; } catch (e) {}
-    intro();
-    if (!autos.length) { modelEl.textContent = "Próximamente"; return; }
-
-    splitHeadings();
-    buildMarquee();
-    renderLists(window.__data);
-    quoteForm();
-    salonPlan();
-    counters();
-    enableDrag();
-    enableCursor();
-
-    new IntersectionObserver(([en]) => {
-      const was = stageVisible;
-      stageVisible = en.isIntersecting;
-      if (stageVisible && !was && !busy && firstShown) schedule();
-      if (!stageVisible) pauseAuto();
-    }, { threshold: .35 }).observe(stage);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) pauseAuto(); else if (!busy && firstShown) schedule(); });
-
-    $(".next").addEventListener("click", () => go(idx + 1, 1));
-    $(".prev").addEventListener("click", () => go(idx - 1, -1));
-    document.addEventListener("keydown", e => {
-      if (e.key === "ArrowRight") go(idx + 1, 1);
-      if (e.key === "ArrowLeft") go(idx - 1, -1);
-    });
-    if (finePointer) addEventListener("pointermove", e => {
-      mouse.x = (e.clientX / innerWidth - .5) * 2;
-      mouse.y = (e.clientY / innerHeight - .5) * 2;
-    }, { passive: true });
-    addEventListener("resize", buildMarquee);
-
-    // Barra superior: se esconde al bajar, aparece al subir
-    const top = $(".topbar"), wa = $(".wa-float");
-    let last = 0;
-    const navLinks = $$(".nav a");
-    const sections = navLinks.map(a => document.querySelector(a.getAttribute("href")));
-    let secTops = [];
-    const measure = () => { const y = lenis ? lenis.scroll : scrollY; secTops = sections.map(s => s ? s.getBoundingClientRect().top + y : 1e9); };
-    measure();
-    addEventListener("resize", measure);
-    addEventListener("load", measure);
-    setTimeout(measure, 1500);
-    const onScroll = () => {
-      const y = lenis ? lenis.scroll : scrollY;
-      top.classList.toggle("scrolled", y > 30);
-      top.classList.toggle("hide", y > innerHeight * .8 && y > last);
-      wa.classList.toggle("show", y > innerHeight * .6);
-      document.body.classList.toggle("show-mbar", y > innerHeight * .5);
-      last = y;
-      let cur = 0;
-      secTops.forEach((t, i) => { if (t - y < innerHeight * .4) cur = i; });
-      navLinks.forEach((a, i) => a.classList.toggle("active", i === cur));
+    const sync=()=>{
+      const y=scrollY;
+      header.classList.toggle('scrolled',y>24);
+      $('.wa-float').classList.toggle('show',y>innerHeight*.68&&y<$('#contacto').offsetTop-innerHeight*.6);
+      document.body.classList.toggle('show-mbar',y>innerHeight*.66&&y<$('#cotizar').offsetTop-innerHeight*.5);
+      let active=0,top=-Infinity;sections.forEach((s,i)=>{const pos=s.getBoundingClientRect().top;if(pos<=innerHeight*.45&&pos>top){active=i;top=pos}});
+      links.forEach((a,i)=>{a.classList.toggle('active',i===active);if(i===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
     };
-    if (lenis) lenis.on("scroll", onScroll); else addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    requestAnimationFrame(loop);
+    window.addEventListener('scroll',sync,{passive:true});sync();
+    $$('.salon-list li').forEach(li=>{
+      li.tabIndex=0;
+      const highlight=()=>$('.plan').dataset.focus=li.dataset.zone;
+      li.addEventListener('focus',highlight);li.addEventListener('click',highlight);
+      li.addEventListener('blur',()=>delete $('.plan').dataset.focus);
+    });
   }
-
+  function quoteForm(){
+    const form=$('.quote-form'),title=$('#cotizar h2'),copy=$('.quote-text'),note=$('.f-note',form);
+    const normal=note.textContent,typ=form.elements.tipo;
+    const help={
+      vender:['¿Cuánto vale tu auto?','Contanos qué auto tenés para recibir una propuesta de compra por WhatsApp.'],
+      consignar:['Vendemos tu auto','Pasanos los datos de tu auto y coordinamos cómo exhibirlo en nuestro salón de Olivos.'],
+      comprar:['¿Qué auto buscás?','Decinos qué marca y modelo te interesan. Si querés, indicá el año y el kilometraje que preferís.']
+    };
+    function change(){
+      const isBuy=typ.value==='comprar';
+      title.textContent=help[typ.value][0];copy.textContent=help[typ.value][1];
+      form.elements.km.nextElementSibling.textContent=isBuy?'Kilómetros máximos':'Kilómetros';
+      form.elements.anio.nextElementSibling.textContent=isBuy?'Año desde':'Año';
+      note.textContent=normal;note.classList.remove('error');
+      $$('[aria-invalid]',form).forEach(input=>input.removeAttribute('aria-invalid'));
+    }
+    form.addEventListener('change',e=>{if(e.target.name==='tipo')change()});
+    form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='radio'){e.preventDefault();form.requestSubmit()}});
+    $$('[data-type]').forEach(a=>a.addEventListener('click',()=>{typ.value=a.dataset.type;change()}));
+    form.addEventListener('input',e=>{note.textContent=normal;note.classList.remove('error');e.target.removeAttribute('aria-invalid')});
+    function error(name,text){
+      const el=form.elements[name];el.setAttribute('aria-invalid','true');el.focus();
+      note.textContent=text;note.classList.add('error');
+    }
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const val=name=>form.elements[name].value.trim();
+      let km=val('km').replace(/[.\s]/g,'');
+      if(!val('marca'))return error('marca','Completá la marca del auto.');
+      if(!val('modelo'))return error('modelo','Completá el modelo del auto.');
+      if(val('anio')&&(!/^\d{4}$/.test(val('anio'))||Number(val('anio'))<1886||Number(val('anio'))>new Date().getFullYear()+1))return error('anio','Revisá el año. Usá cuatro dígitos.');
+      if(val('km')&&!/^\d{1,8}$/.test(km))return error('km','Indicá los kilómetros en números.');
+      const buy=typ.value==='comprar';
+      const ask={vender:'Quiero vender mi',consignar:'Quiero dejar en consignación mi',comprar:'Estoy buscando un'}[typ.value];
+      const message=['¡Hola, CH Motors!'+(val('nombre')?' Soy '+val('nombre')+'.':''),ask+' '+val('marca')+' '+val('modelo')+'.',val('anio')?(buy?'A partir del año ':'Año ')+val('anio'):'',km?(buy?'Hasta ':'')+fmtKm(km):''].filter(Boolean).join('\n');
+      window.open(waLink(message),'_blank','noopener,noreferrer');
+    });
+  }
+  const mouse={x:0,y:0,sx:0,sy:0};
+  function motion(){
+    const par=$('.par'),title=$('.title-par'),track=$('.marquee-track'),how=$('.how-mark'),bl=$('.big-logo'),bn=$('.banner'),big=$('.banner-img');
+    if(finePointer&&!reduce){
+      stage.addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5});
+      stage.addEventListener('pointerleave',()=>{mouse.x=mouse.y=0});
+    }
+    if(reduce)return;
+    let prev=0;
+    const tick=t=>{
+      lenis?.raf(t);
+      const dt=Math.min(2.4,(t-prev)/16.667);prev=t;
+      const sy=scrollY,H=innerHeight;
+      if(sy<stage.offsetHeight){
+        const p=Math.min(1,sy/H),lock=drag||hood?.open||rear?.open;
+        mouse.sx+=((lock?0:mouse.x)-mouse.sx)*.065;
+        mouse.sy+=((lock?0:mouse.y)-mouse.sy)*.065;
+        par.style.transform='translate3d('+(mouse.sx*17-p*innerWidth*.17)+'px,'+(mouse.sy*6+p*H*.095)+'px,0) scale('+(1-p*.08)+')';
+        title.style.transform='translate3d('+mouse.sx*-14+'px,'+(mouse.sy*-6-p*H*.19)+'px,0)';
+        title.style.opacity=Math.max(0,1-p*1.6);
+      }
+      const vel=lenis?.velocity||0;
+      if(marquee.w){
+        marquee.speed+=((vel<0?-1:1)*(.62+Math.min(12,Math.abs(vel)*.33))-marquee.speed)*.08;
+        marquee.x-=marquee.speed*dt;
+        if(marquee.x< -marquee.w)marquee.x+=marquee.w;
+        if(marquee.x>0)marquee.x-=marquee.w;
+        track.style.transform='translate3d('+marquee.x+'px,0,0)';
+      }
+      if(sy>H){
+        const r=how.parentElement.getBoundingClientRect(),b=bn.getBoundingClientRect();
+        if(r.bottom>0&&r.top<H)how.style.transform='translate3d(0,'+(-r.top/H*100)+'px,0)';
+        if(b.bottom>0&&b.top<H)big.style.transform='translate3d(0,'+(-b.top/H*12)+'%,0) scale(1.05)';
+        if(bl.getBoundingClientRect().top<H)bl.style.transform='translateY('+Math.max(0,(bl.parentElement.getBoundingClientRect().top)*.16)+'px)';
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  async function init(){
+    contact();initNav();splitHeadings();quoteForm();counters();salonPlan();motion();buildMarquee();addEventListener('resize',buildMarquee);
+    const fallback=window.CH_LOCAL||{vitrina:[],vendidos:[]};
+    let data=fallback;
+    if(!window.CH_ASSETS && location.protocol!=='file:'){
+      try{
+        const r=await fetch('data/autos.json',{cache:'no-store'});
+        if(r.ok){const fresh=await r.json();if(fresh.vitrina?.length)data=fresh}
+      }catch{ /* La copia integrada permite abrir la vista previa sin conexión. */ }
+    }
+    renderLists(data);
+    autos=data.vitrina.map(a=>({...a,plan:catalogue[a.imagen.split('/').pop().split('.')[0]]})).filter(a=>a.plan);
+    if(!autos.length)autos=fallback.vitrina.map((a,i)=>({...a,plan:Object.values(catalogue)[i]}));
+    createStrip();gestures();album();
+    CHBonnet.preload(autos[0].imagen);
+    const restore=()=>{if(!$('#intro').classList.contains('gone')){document.body.classList.remove('is-intro');$('#intro').classList.add('gone');lenis?.start();firstCar()}};
+    setTimeout(restore,4400);
+    if(location.hash&&document.getElementById(location.hash.slice(1))){restore();autoPlay(false);requestAnimationFrame(()=>document.getElementById(location.hash.slice(1)).scrollIntoView());return}
+    intro();
+    document.fonts.ready.then(buildMarquee);
+  }
   init();
 })();
