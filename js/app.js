@@ -288,7 +288,7 @@
         <p class="sold-price">${esc(v.precio)}</p>
       </article>`).join("");
     const stock = $(".stock");
-    stock.innerHTML = (data.stock || []).map(v => `
+    if (stock) stock.innerHTML = (data.stock || []).map(v => `
       <a class="stock-row" href="${esc(CFG.motordil || "#")}" target="_blank" rel="noopener" data-cursor="Ver">
         <span class="stock-year">${esc(v.anio)}</span>
         <span><span class="stock-name">${esc(v.marca)} ${esc(v.modelo)}</span><span class="stock-ver" style="display:block">${esc(v.version || "")} · ${fmtKm(v.km)}</span></span>
