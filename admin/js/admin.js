@@ -23,6 +23,7 @@
 
   let autos = [];
   let consultas = [];
+  let regs = []; // gastos fijos y dólar de cada mes (se guardan en la misma tabla, marcados con _tipo)
   let usuario = "";
   const fotosDemo = {}; // en demo las fotos viven solo mientras la página está abierta
   let filtro = "todos";
@@ -59,6 +60,8 @@
       autos = raw ? JSON.parse(raw) : ejemplo();
       const rc = localStorage.getItem(LS_KEY + "_consultas");
       consultas = rc && rc !== "[]" ? JSON.parse(rc) : consultasEjemplo();
+      const rf = localStorage.getItem(LS_KEY + "_fijos");
+      regs = rf ? JSON.parse(rf) : fijosEjemplo();
       guardarDemo();
       return;
     }
@@ -66,9 +69,49 @@
     consultas = rc.error ? [] : rc.data;
     const { data, error } = await sb.from("autos").select("id, datos").order("creado", { ascending: false });
     if (error) return toast("No se pudieron cargar los autos");
-    autos = data.map((r) => ({ ...r.datos, id: r.id }));
+    const filas = data.map((r) => ({ ...r.datos, id: r.id }));
+    autos = filas.filter((r) => !r._tipo);
+    regs = filas.filter((r) => r._tipo);
   }
-  function guardarDemo() { localStorage.setItem(LS_KEY, JSON.stringify(autos)); localStorage.setItem(LS_KEY + "_consultas", JSON.stringify(consultas)); }
+  function guardarDemo() { localStorage.setItem(LS_KEY, JSON.stringify(autos)); localStorage.setItem(LS_KEY + "_consultas", JSON.stringify(consultas)); localStorage.setItem(LS_KEY + "_fijos", JSON.stringify(regs)); }
+
+  async function guardarReg(r) {
+    r.editado_por = usuario || r.editado_por || "";
+    const existe = regs.some((x) => x.id === r.id);
+    if (DEMO) {
+      if (existe) regs = regs.map((x) => (x.id === r.id ? r : x)); else regs.push(r);
+      guardarDemo();
+      return true;
+    }
+    const { id, ...datos } = r;
+    const { error } = existe
+      ? await sb.from("autos").update({ datos, actualizado: new Date().toISOString() }).eq("id", id)
+      : await sb.from("autos").insert({ id, datos });
+    if (error) { toast("No se pudo guardar: " + error.message); return false; }
+    if (existe) regs = regs.map((x) => (x.id === r.id ? r : x)); else regs.push(r);
+    return true;
+  }
+  async function borrarReg(id) {
+    if (!DEMO) {
+      const { error } = await sb.from("autos").delete().eq("id", id);
+      if (error) { toast("No se pudo borrar"); return false; }
+    }
+    regs = regs.filter((x) => x.id !== id);
+    if (DEMO) guardarDemo();
+    return true;
+  }
+  const gastosDe = (m) => regs.filter((r) => r._tipo === "gasto_fijo" && r.mes === m);
+  const dolarDe = (m) => n((regs.find((r) => r._tipo === "dolar_mes" && r.mes === m) || {}).valor);
+  function fijosMes(m) {
+    const dolar = dolarDe(m);
+    let usd = 0, faltaDolar = false;
+    gastosDe(m).forEach((g) => {
+      if (g.moneda === "ARS") { if (dolar) usd += n(g.monto) / dolar; else if (n(g.monto)) faltaDolar = true; }
+      else usd += n(g.monto);
+    });
+    return { usd, faltaDolar };
+  }
+  const mesesConFijos = () => [...new Set(regs.filter((r) => r._tipo === "gasto_fijo").map((r) => r.mes))];
 
   async function guardarAuto(a) {
     a.editado_por = usuario || a.editado_por || "";
@@ -139,15 +182,30 @@
     const saludo = usuario ? `Hola de nuevo, ${usuario}` : (h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches");
     $("#saludo").textContent = saludo;
     $("#quien").textContent = usuario;
+    bienvenida();
     $("#login").hidden = true;
     $("#app").hidden = false;
     await cargar();
     render();
   }
 
+  /* ---------- Bienvenida: el nombre con la tipografía de CH, rápida ---------- */
+  function bienvenida() {
+    if (!usuario || sessionStorage.getItem("ch_hola") === usuario) return;
+    sessionStorage.setItem("ch_hola", usuario);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = $("#hello");
+    $("#helloName").innerHTML = [...usuario].map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join("") + `<i class="dot" style="--i:${usuario.length}"></i>`;
+    el.hidden = false;
+    requestAnimationFrame(() => el.classList.add("in"));
+    setTimeout(() => el.classList.add("out"), 1150);
+    setTimeout(() => { el.hidden = true; el.classList.remove("in", "out"); }, 1900);
+  }
+
   /* ---------- Navegación ---------- */
   $$(".tab").forEach((b) => b.addEventListener("click", () => {
     $$(".tab").forEach((x) => x.classList.toggle("is-on", x === b));
+    b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
     $$(".view").forEach((v) => (v.hidden = v.id !== "view-" + b.dataset.view));
     window.scrollTo(0, 0);
   }));
@@ -163,7 +221,7 @@
   }));
   $("#buscar").addEventListener("input", renderAutos);
 
-  function render() { renderResumen(); renderAutos(); renderPendientes(); renderConsig(); renderConsultas(); renderReporte(); }
+  function render() { renderResumen(); renderAutos(); renderPendientes(); renderConsig(); renderConsultas(); renderReporte(); renderFijos(); etiquetarTablas(); }
 
   /* ---------- Resumen ---------- */
   function enPeriodo(fecha) {
@@ -188,9 +246,13 @@
     const falta = cs.reduce((s, c) => s + c.falta, 0);
     const potencial = cs.reduce((s, c) => s + (c.ganancia || 0), 0);
     const lbl = { mes: "este mes", anio: "este año", todo: "en total" }[periodo];
+    const fm = mesesConFijos().filter((m) => enPeriodo(m + "-15")).map(fijosMes);
+    const fijosTot = fm.reduce((s, f) => s + f.usd, 0);
+    const real = ganancia - fijosTot;
 
     $("#kpis").innerHTML = [
-      kpi("Ganancia " + lbl, money(ganancia), `${vendidos.length} auto${vendidos.length === 1 ? "" : "s"} vendido${vendidos.length === 1 ? "" : "s"}`, "hero"),
+      kpi("Ganancia real " + lbl, money(real), `Autos ${money(ganancia)} − gastos fijos ${money(fijosTot)}${fm.some((f) => f.faltaDolar) ? " · falta cargar el dólar" : ""}`, "hero"),
+      kpi("Ganancia de autos", money(ganancia), `${vendidos.length} auto${vendidos.length === 1 ? "" : "s"} vendido${vendidos.length === 1 ? "" : "s"}`),
       kpi("Vendido " + lbl, money(facturado), margen != null ? `Margen promedio ${(margen * 100).toFixed(1)}%` : "Sin compras propias vendidas"),
       kpi("Plata metida en stock", money(invertido), `${stock.length} autos sin vender`),
       kpi("Ganancia esperada del stock", money(potencial), "Si se venden al precio publicado"),
@@ -454,6 +516,85 @@
     renderArchivos();
   });
 
+  /* ---------- Gastos fijos del salón ---------- */
+  const CATS = ["Alquiler", "Sueldos", "Publicidad", "Servicios", "Impuestos", "Contador", "Seguros", "Otros"];
+  const fMes = $("#fijosMes");
+  fMes.value = today().slice(0, 7);
+  fMes.addEventListener("change", renderFijos);
+  const mesAnterior = (m) => { const [y, mm] = m.split("-").map(Number); const d = new Date(y, mm - 2, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+  function renderFijos() {
+    const m = fMes.value || today().slice(0, 7);
+    const lista = gastosDe(m);
+    const dolar = dolarDe(m);
+    const fx = fijosMes(m);
+    const autosGan = autos.filter((a) => a.estado === "vendido" && (a.fecha_venta || "").startsWith(m)).reduce((s, a) => s + calc(a).ganancia, 0);
+    const ars = lista.filter((g) => g.moneda === "ARS").reduce((s, g) => s + n(g.monto), 0);
+    $("#fijosKpis").innerHTML = [
+      kpi("Ganancia real del mes", money(autosGan - fx.usd), "Ganancia de autos menos gastos fijos", "hero"),
+      kpi("Gastos fijos del mes", money(fx.usd), ars ? `Incluye $ ${Math.round(ars).toLocaleString("es-AR")} en pesos` : `${lista.length} conceptos`),
+      kpi("Ganancia de autos", money(autosGan), "Autos vendidos este mes")
+    ].join("");
+    $("#dolarMes").value = dolar || "";
+    $("#dolarAviso").hidden = !fx.faltaDolar;
+    $("#fijosList").innerHTML = lista.length ? lista.map((g) => `
+      <div class="fijo" data-id="${g.id}">
+        <input data-k="concepto" value="${esc(g.concepto)}" placeholder="Concepto (ej: alquiler del salón)" />
+        <select data-k="categoria">${CATS.map((c) => `<option ${g.categoria === c ? "selected" : ""}>${c}</option>`).join("")}</select>
+        <div class="monto"><select data-k="moneda"><option value="USD" ${g.moneda !== "ARS" ? "selected" : ""}>US$</option><option value="ARS" ${g.moneda === "ARS" ? "selected" : ""}>$</option></select><input data-k="monto" type="number" inputmode="decimal" value="${esc(g.monto)}" placeholder="0" /></div>
+        <button type="button" class="del" aria-label="Quitar">×</button>
+      </div>`).join("") : `<p class="empty">No hay gastos cargados para este mes.${gastosDe(mesAnterior(m)).length ? " Podés copiar los del mes anterior." : ""}</p>`;
+    $$("#fijosList .fijo").forEach((row) => {
+      const g = regs.find((x) => x.id === row.dataset.id);
+      $$("[data-k]", row).forEach((el) => el.addEventListener("change", async () => {
+        g[el.dataset.k] = el.value;
+        if (await guardarReg(g)) { toast("Guardado"); renderFijos(); renderResumen(); renderReporte(); }
+      }));
+      $(".del", row).addEventListener("click", async (e) => {
+        const b = e.currentTarget;
+        if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = "¿Borrar?"; b.classList.add("ask"); return; }
+        if (await borrarReg(g.id)) { renderFijos(); renderResumen(); renderReporte(); }
+      });
+    });
+    $("#copiarFijos").hidden = !gastosDe(mesAnterior(m)).length;
+  }
+  $("#addFijo").addEventListener("click", async () => {
+    const m = fMes.value;
+    const g = { id: uid(), _tipo: "gasto_fijo", mes: m, concepto: "", categoria: "Otros", monto: "", moneda: "USD" };
+    if (await guardarReg(g)) { renderFijos(); const ins = $$("#fijosList .fijo input[data-k=concepto]"); if (ins.length) ins[ins.length - 1].focus(); }
+  });
+  $("#copiarFijos").addEventListener("click", async () => {
+    const m = fMes.value, prev = gastosDe(mesAnterior(m));
+    const ya = new Set(gastosDe(m).map((g) => g.concepto.toLowerCase()));
+    for (const g of prev) if (!ya.has(String(g.concepto).toLowerCase())) await guardarReg({ ...g, id: uid(), mes: m });
+    toast(`Copiados ${prev.length} gastos del mes anterior`);
+    renderFijos(); renderResumen(); renderReporte();
+  });
+  $("#dolarMes").addEventListener("change", async (e) => {
+    const m = fMes.value;
+    const r = regs.find((x) => x._tipo === "dolar_mes" && x.mes === m) || { id: uid(), _tipo: "dolar_mes", mes: m };
+    r.valor = e.target.value;
+    if (await guardarReg(r)) { toast("Dólar del mes guardado"); renderFijos(); renderResumen(); renderReporte(); }
+  });
+
+  function fijosEjemplo() {
+    const m = today().slice(0, 7), p = mesAnterior(m);
+    const base = [["Alquiler del salón de Olivos", "Alquiler", 2500, "USD"], ["Sueldos", "Sueldos", 4200000, "ARS"], ["Publicidad en Instagram", "Publicidad", 350, "USD"], ["Luz, internet y limpieza", "Servicios", 380000, "ARS"], ["Contador", "Contador", 250000, "ARS"]];
+    const out = [];
+    [p, m].forEach((mes) => {
+      base.forEach(([concepto, categoria, monto, moneda]) => out.push({ id: uid(), _tipo: "gasto_fijo", mes, concepto, categoria, monto, moneda }));
+      out.push({ id: uid(), _tipo: "dolar_mes", mes, valor: 1450 });
+    });
+    return out;
+  }
+
+  /* En el celular las tablas se muestran como tarjetas: cada celda lleva el nombre de su columna */
+  function etiquetarTablas() {
+    $$("table.stack").forEach((t) => {
+      const heads = $$("thead th", t).map((th) => th.textContent);
+      $$("tbody tr, tfoot tr", t).forEach((tr) => [...tr.cells].forEach((td, i) => { if (!td.dataset.l) td.dataset.l = heads[i] || ""; }));
+    });
+  }
+
   /* ---------- Consignaciones ---------- */
   function renderConsig() {
     const list = autos.filter((a) => a.tipo === "consignacion");
@@ -565,8 +706,11 @@
     const ingresos = autos.filter((a) => (a.fecha_ingreso || "").startsWith(m));
     const compras = ingresos.filter((a) => a.tipo !== "consignacion").reduce((s, a) => s + n(a.precio_compra), 0);
     const leads = consultas.filter((c) => (c.creado || "").startsWith(m));
+    const fx = fijosMes(m);
     $("#repKpis").innerHTML = [
-      kpi("Ganancia del mes", money(ganancia), `${vend.length} auto${vend.length === 1 ? "" : "s"} vendido${vend.length === 1 ? "" : "s"}`, "hero"),
+      kpi("Ganancia real del mes", money(ganancia - fx.usd), fx.faltaDolar ? "Falta cargar el dólar del mes" : "Autos menos gastos fijos", "hero"),
+      kpi("Ganancia de autos", money(ganancia), `${vend.length} auto${vend.length === 1 ? "" : "s"} vendido${vend.length === 1 ? "" : "s"}`),
+      kpi("Gastos fijos", money(fx.usd), `${gastosDe(m).length} conceptos`),
       kpi("Total vendido", money(facturado), "Suma de precios de venta"),
       kpi("Gastado en arreglos", money(gastoTot), `${gastos.length} trabajos hechos`),
       kpi("Autos comprados", money(compras), `${ingresos.length} autos entraron al salón`),

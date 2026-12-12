@@ -41,6 +41,7 @@
         <button class="tab" data-view="pendientes">Pendientes</button>
         <button class="tab" data-view="consig">Consignaciones</button>
         <button class="tab" data-view="consultas">Consultas <b class="tab-n" id="nConsultas" hidden></b></button>
+        <button class="tab" data-view="fijos">Gastos fijos</button>
         <button class="tab" data-view="reporte">Reporte</button>
       </nav>
       <div class="top-right">
@@ -94,7 +95,7 @@
           <button data-f="consignacion">Consignación</button>
         </div>
         <div class="table-wrap">
-          <table class="table" id="tablaAutos">
+          <table class="table stack" id="tablaAutos">
             <thead><tr>
               <th>Auto</th><th>Estado</th><th class="num">Compra</th><th class="num">Arreglos</th><th class="num">Falta</th><th class="num">Venta</th><th class="num">Ganancia</th><th class="num">Días</th>
             </tr></thead>
@@ -114,7 +115,7 @@
         <div class="view-head"><h1>Consignaciones</h1></div>
         <div class="kpis" id="consigKpis"></div>
         <div class="table-wrap">
-          <table class="table" id="tablaConsig">
+          <table class="table stack" id="tablaConsig">
             <thead><tr><th>Auto</th><th>Dueño</th><th>Estado</th><th class="num">Publicado</th><th class="num">Venta</th><th class="num">Comisión CH</th><th class="num">A pagar al dueño</th><th>Pagado</th></tr></thead>
             <tbody></tbody>
           </table>
@@ -139,6 +140,26 @@
         <div id="consultasList" class="lead-list"></div>
       </section>
 
+      <!-- Gastos fijos -->
+      <section class="view" id="view-fijos" hidden>
+        <div class="view-head">
+          <h1>Gastos fijos</h1>
+          <div class="head-actions"><input type="month" id="fijosMes" /></div>
+        </div>
+        <div class="kpis" id="fijosKpis"></div>
+        <div class="card">
+          <div class="card-head"><h2>Gastos del salón</h2>
+            <label class="dolar">Dólar del mes <input type="number" id="dolarMes" inputmode="decimal" placeholder="ej: 1450" /></label>
+          </div>
+          <p class="hint" id="dolarAviso" hidden>Hay gastos en pesos: cargá el dólar del mes para pasarlos a dólares.</p>
+          <div id="fijosList" class="fijos"></div>
+          <div class="fijos-actions">
+            <button type="button" class="btn btn-ghost btn-small" id="addFijo">+ Agregar gasto</button>
+            <button type="button" class="btn btn-ghost btn-small" id="copiarFijos" hidden>Copiar los del mes anterior</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Reporte mensual -->
       <section class="view" id="view-reporte" hidden>
         <div class="view-head">
@@ -151,7 +172,7 @@
         <div class="kpis" id="repKpis"></div>
         <div class="card">
           <div class="card-head"><h2>Autos vendidos en el mes</h2></div>
-          <div class="table-wrap flat"><table class="table" id="repVendidos"><thead><tr><th>Auto</th><th>Tipo</th><th class="num">Compra</th><th class="num">Arreglos</th><th class="num">Venta</th><th class="num">Ganancia</th><th class="num">Días</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+          <div class="table-wrap flat"><table class="table stack" id="repVendidos"><thead><tr><th>Auto</th><th>Tipo</th><th class="num">Compra</th><th class="num">Arreglos</th><th class="num">Venta</th><th class="num">Ganancia</th><th class="num">Días</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
         </div>
         <div class="grid2" style="margin-top:12px">
           <div class="card"><div class="card-head"><h2>Gastos en arreglos del mes</h2><span class="muted" id="repGastosTot"></span></div><div id="repGastos" class="mini-list"></div></div>
@@ -260,6 +281,13 @@
   </div>
 
   <div class="toast" id="toast" role="status"></div>
+
+  <!-- Bienvenida -->
+  <div class="hello" id="hello" hidden aria-hidden="true">
+    <p class="hello-sub">Hola de nuevo</p>
+    <div class="hello-name" id="helloName"></div>
+    <div class="hello-motors">CH MOTORS</div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
