@@ -358,6 +358,23 @@
     build();
   }
 
+  /* ---------- Números que cuentan hacia arriba ---------- */
+  function counters() {
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      const el = en.target, end = +el.dataset.count, pre = el.dataset.prefix || "";
+      const t0 = performance.now(), D = reduce ? 1 : 1800;
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 4);
+        el.textContent = pre + Math.round(end * e).toLocaleString("es-AR");
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: .6 });
+    $$("[data-count]").forEach(el => io.observe(el));
+  }
+
   /* ---------- Plano del salón: resaltar zonas ---------- */
   function salonPlan() {
     const plan = $(".plan");
@@ -541,6 +558,7 @@
     renderLists(window.__data);
     quoteForm();
     salonPlan();
+    counters();
     enableDrag();
     enableCursor();
 
@@ -566,6 +584,7 @@
       top.classList.toggle("scrolled", y > 30);
       top.classList.toggle("hide", y > innerHeight * .8 && y > last);
       wa.classList.toggle("show", y > innerHeight * .6);
+      document.body.classList.toggle("show-mbar", y > innerHeight * .5);
       last = y;
       let cur = 0;
       sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .4) cur = i; });

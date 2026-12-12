@@ -33,6 +33,7 @@
     <nav class="nav">
       <a href="#inicio">Inicio</a>
       <a href="#servicios">Servicios</a>
+      <a href="#porque">Por qué CH</a>
       <a href="#salon">Salón</a>
       <a href="#vendidos">Vendidos</a>
       <a href="#cotizar">Cotizar</a>
@@ -61,6 +62,7 @@
       </div>
 
       <div class="stage-info">
+        <p class="hero-claim">Tu auto premium, vendido como se merece<i class="h-dot"></i></p>
         <p class="tagline">Compra<i class="sep"></i>Venta<i class="sep"></i>Consignación<i class="sep"></i>Usados de alta gama</p>
         <div class="actions">
           <a class="btn btn-solid" href="#cotizar"><span>Cotizá tu auto</span><i class="btn-arrow">→</i></a>
@@ -93,6 +95,15 @@
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track"></div>
     </div>
+
+
+    <!-- Números reales -->
+    <section class="stats" aria-label="CH en números">
+      <div class="stat" data-reveal><span class="stat-n" data-count="131000" data-prefix="+">0</span><span class="stat-l">vistas en nuestras últimas 3 subastas</span></div>
+      <div class="stat" data-reveal><span class="stat-n" data-count="2400" data-prefix="+">0</span><span class="stat-l">seguidores en Instagram</span></div>
+      <div class="stat" data-reveal><span class="stat-n" data-count="10">0</span><span class="stat-l">lugares de exposición en Olivos</span></div>
+      <div class="stat" data-reveal><span class="stat-n" data-count="8">0</span><span class="stat-l">autos vendidos en los últimos meses</span></div>
+    </section>
 
     <!-- Servicios -->
     <section id="servicios" class="section">
@@ -134,6 +145,30 @@
       </div>
     </section>
 
+
+    <!-- Comparación -->
+    <section id="porque" class="section compare-sec">
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">Por qué con CH</p>
+          <h2 data-split>Vender solo te cuesta más<i class="h-dot"></i></h2>
+        </div>
+        <p class="lead" data-reveal>Tiempo, curiosos, regateos y riesgo. Nosotros nos ocupamos de todo eso para que vos solo firmes.</p>
+      </div>
+      <div class="compare" data-reveal>
+        <div class="cmp-head"><span></span><span>Por tu cuenta</span><span class="cmp-ch">Con CH<i></i></span></div>
+        <div class="cmp-row"><span>Fotos</span><span>Con el celular, en la vereda</span><span>Producción profesional con video</span></div>
+        <div class="cmp-row"><span>Dónde se ve</span><span>Tu cochera</span><span>Salón en Olivos, IG y Motordil</span></div>
+        <div class="cmp-row"><span>Interesados</span><span>Mensajes a toda hora y curiosos</span><span>Filtramos y atendemos nosotros</span></div>
+        <div class="cmp-row"><span>Precio</span><span>Adivinar y regatear solo</span><span>Valuación experta del mercado premium</span></div>
+        <div class="cmp-row"><span>Seguridad</span><span>Desconocidos en tu casa</span><span>Todo pasa en nuestro salón</span></div>
+        <div class="cmp-row"><span>Tu tiempo</span><span>Semanas de idas y vueltas</span><span>Vos seguís con tu vida</span></div>
+      </div>
+      <div class="cta-line" data-reveal>
+        <a class="btn btn-solid" href="#cotizar"><span>Quiero que lo vendan por mí</span><i class="btn-arrow">→</i></a>
+      </div>
+    </section>
+
     <!-- Foto grande -->
     <section class="banner" aria-label="La experiencia CH">
       <div class="banner-img" style="background-image:url(assets/fotos/g63.jpg)"></div>
@@ -166,6 +201,7 @@
             <p>Atendemos a cada interesado y te acompañamos hasta que se concreta.</p>
           </article>
         </div>
+        <a class="btn btn-white" href="#cotizar" data-reveal><span>Empezar ahora</span><i class="btn-arrow">→</i></a>
       </div>
     </section>
 
@@ -222,6 +258,10 @@
         <p class="lead" data-reveal>Algunas de las unidades que pasaron por CH en los últimos meses.</p>
       </div>
       <div class="sold"></div>
+      <div class="cta-line" data-reveal>
+        <p class="cta-q">¿El próximo es el tuyo?</p>
+        <a class="btn btn-solid" href="#cotizar"><span>Cotizá tu auto</span><i class="btn-arrow">→</i></a>
+      </div>
     </section>
 
     <!-- Cotizar -->
@@ -229,8 +269,9 @@
       <div class="quote-inner">
         <div data-reveal>
           <p class="eyebrow light">Cotizá en un minuto</p>
+          <p class="scarce"><i></i>Solo 10 lugares de exposición en el salón</p>
           <h2 data-split>¿Cuánto vale tu auto?</h2>
-          <p class="quote-text">Completá estos datos y te llegan directo a nuestro WhatsApp. Te respondemos con una propuesta de compra o de consignación.</p>
+          <p class="quote-text">Completá estos datos y te llegan directo a nuestro WhatsApp. Sin compromiso: te respondemos con una propuesta de compra o de consignación.</p>
         </div>
         <form class="quote-form" data-reveal novalidate>
           <div class="seg" role="radiogroup" aria-label="Qué querés hacer">
@@ -277,6 +318,13 @@
       </footer>
     </section>
   </main>
+
+  <div class="mbar" aria-label="Acciones rápidas">
+    <a class="mbar-main" href="#cotizar">Cotizá tu auto <span>→</span></a>
+    <a class="mbar-wa js-whatsapp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z" fill="currentColor"/></svg>
+    </a>
+  </div>
 
   <a class="wa-float js-whatsapp" href="#" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
     <svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z" fill="currentColor"/></svg>
