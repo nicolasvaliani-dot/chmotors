@@ -181,6 +181,9 @@
     const h = new Date().getHours();
     const saludo = usuario ? `Hola de nuevo, ${usuario}` : (h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches");
     $("#saludo").textContent = saludo;
+    const frase = fraseNueva();
+    $("#frase").textContent = frase;
+    $("#helloFrase").textContent = frase;
     $("#quien").textContent = usuario;
     bienvenida();
     $("#login").hidden = true;
@@ -189,17 +192,49 @@
     render();
   }
 
+  /* ---------- Frase del día: una distinta cada vez que se entra ---------- */
+  const FRASES = [
+    "El auto no se vende solo: se vende con confianza.",
+    "Cada cliente que entra es una venta que todavía no cerraste.",
+    "Primero escuchá, después ofrecé.",
+    "Un auto bien preparado se vende el doble de rápido.",
+    "El que responde primero, vende primero.",
+    "Hoy es un buen día para cerrar una operación.",
+    "Vendé la experiencia, no solo el auto.",
+    "Una buena foto vale más que mil mensajes.",
+    "El cliente se olvida del precio, pero no de cómo lo trataste.",
+    "Auto quieto es plata quieta.",
+    "Respondé rápido: el interés se enfría.",
+    "La confianza se gana en los detalles.",
+    "Cada \"no\" te acerca a un \"sí\".",
+    "Conocé el auto mejor que su dueño.",
+    "Un cliente contento te trae otros tres.",
+    "Comprar bien es la mitad de la ganancia.",
+    "Seguimiento, seguimiento y más seguimiento.",
+    "El salón impecable también vende.",
+    "Prometé lo justo y cumplí de más.",
+    "Hoy se cierra una más. Vamos."
+  ];
+  function fraseNueva() {
+    let ult = -1;
+    try { ult = +localStorage.getItem("ch_frase"); } catch (e) {}
+    let i = Math.floor(Math.random() * FRASES.length);
+    if (i === ult) i = (i + 1) % FRASES.length;
+    try { localStorage.setItem("ch_frase", i); } catch (e) {}
+    return FRASES[i];
+  }
+
   /* ---------- Bienvenida: el nombre con la tipografía de CH, rápida ---------- */
   function bienvenida() {
-    if (!usuario || sessionStorage.getItem("ch_hola") === usuario) return;
-    sessionStorage.setItem("ch_hola", usuario);
+    if (!usuario) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = $("#hello");
     $("#helloName").innerHTML = [...usuario].map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join("") + `<i class="dot" style="--i:${usuario.length}"></i>`;
     el.hidden = false;
+    el.onclick = () => el.classList.add("out"); // tocar para saltear
     requestAnimationFrame(() => el.classList.add("in"));
-    setTimeout(() => el.classList.add("out"), 1150);
-    setTimeout(() => { el.hidden = true; el.classList.remove("in", "out"); }, 1900);
+    setTimeout(() => el.classList.add("out"), 1900);
+    setTimeout(() => { el.hidden = true; el.classList.remove("in", "out"); }, 2650);
   }
 
   /* ---------- Navegación ---------- */
