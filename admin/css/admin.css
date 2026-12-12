@@ -232,3 +232,4 @@ input, select, textarea { border-radius: 2px; border-color: var(--line); }
 h1 { font-weight: 300; font-size: 34px; letter-spacing: -.01em; }
 h1::after { content: ""; display: inline-block; width: .18em; height: .18em; border-radius: 50%; background: currentColor; margin-left: .08em; }
 .login { background: linear-gradient(rgba(46, 45, 116, .03) 1px, transparent 1px) 0 0 / 100% 48px, var(--paper); }
+@media (max-width: 720px) { .top-right a.btn { padding: 0 10px; letter-spacing: .1em; } }

@@ -17,7 +17,7 @@
   <!-- Login -->
   <section id="login" class="login" hidden>
     <form class="login-card" id="loginForm" autocomplete="on">
-      <div class="logo logo-big"><span class="logo-top">CH<i class="dot"></i></span><span class="logo-motors">MOTORS.</span></div>
+      <a href="../" class="logo logo-big" title="Ir a la página de CH MOTORS"><span class="logo-top">CH<i class="dot"></i></span><span class="logo-motors">MOTORS.</span></a>
       <p class="login-sub">Panel de control</p>
       <label>Usuario<input type="text" name="email" required autocomplete="username" autocapitalize="none" spellcheck="false" /></label>
       <label>Contraseña<input type="password" name="password" required autocomplete="current-password" /></label>
@@ -27,14 +27,14 @@
         <span><strong>Modo demo.</strong> Todavía no hay base de datos conectada. Los datos son de ejemplo y se guardan solo en este navegador.</span>
         <button class="btn btn-ghost btn-block" type="button" id="demoBtn">Entrar a la demo</button>
       </div>
-      <a class="login-back" href="../">← Volver a la página</a>
+      <a class="btn btn-ghost btn-block" href="../">← Volver a la página</a>
     </form>
   </section>
 
   <!-- App -->
   <div id="app" class="app" hidden>
     <header class="top">
-      <div class="logo"><span class="logo-top">CH<i class="dot"></i></span><span class="logo-motors">MOTORS.</span></div>
+      <a class="logo" href="../" title="Ir a la página de CH MOTORS"><span class="logo-top">CH<i class="dot"></i></span><span class="logo-motors">MOTORS.</span></a>
       <nav class="tabs" role="tablist">
         <button class="tab is-on" data-view="resumen">Resumen</button>
         <button class="tab" data-view="autos">Autos</button>
@@ -42,6 +42,7 @@
       </nav>
       <div class="top-right">
         <span class="badge-demo" id="badgeDemo" hidden>Demo</span>
+        <a class="btn btn-small btn-ghost" href="../">← Ver la página</a>
         <button class="btn btn-small btn-ghost" id="logoutBtn">Salir</button>
       </div>
     </header>
