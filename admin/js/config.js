@@ -7,5 +7,7 @@ window.CH_ADMIN = {
   supabaseAnonKey: "sb_publishable_dIbVPSUBfkIFbqk9jVuLKw_iUOxJDUQ", // clave pública: sin login no deja ver nada
   // Usuarios: en el login alcanza con poner "marcos"; el panel lo completa como marcos@chmotors.test
   dominioUsuarios: "chmotors.test",
+  // Nombre con el que saluda el panel a cada usuario
+  nombres: { marcos: "Marcos", matias: "Matías" },
   moneda: "USD"
 };

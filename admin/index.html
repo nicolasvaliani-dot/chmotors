@@ -39,9 +39,13 @@
         <button class="tab is-on" data-view="resumen">Resumen</button>
         <button class="tab" data-view="autos">Autos</button>
         <button class="tab" data-view="pendientes">Pendientes</button>
+        <button class="tab" data-view="consig">Consignaciones</button>
+        <button class="tab" data-view="consultas">Consultas <b class="tab-n" id="nConsultas" hidden></b></button>
+        <button class="tab" data-view="reporte">Reporte</button>
       </nav>
       <div class="top-right">
         <span class="badge-demo" id="badgeDemo" hidden>Demo</span>
+        <span class="quien" id="quien"></span>
         <a class="btn btn-small btn-ghost" href="../">← Ver la página</a>
         <button class="btn btn-small btn-ghost" id="logoutBtn">Salir</button>
       </div>
@@ -51,7 +55,7 @@
       <!-- Resumen -->
       <section class="view" id="view-resumen">
         <div class="view-head">
-          <h1>Resumen</h1>
+          <div><p class="saludo-sub">Resumen de CH MOTORS</p><h1 id="saludo">Hola</h1></div>
           <div class="seg" id="periodo">
             <button data-p="mes" class="is-on">Este mes</button>
             <button data-p="anio">Este año</button>
@@ -104,6 +108,55 @@
       <section class="view" id="view-pendientes" hidden>
         <div class="view-head"><h1>Lo que falta hacer</h1><span class="muted" id="pendTotal"></span></div>
         <div id="pendList" class="pend-list"></div>
+      </section>
+      <!-- Consignaciones -->
+      <section class="view" id="view-consig" hidden>
+        <div class="view-head"><h1>Consignaciones</h1></div>
+        <div class="kpis" id="consigKpis"></div>
+        <div class="table-wrap">
+          <table class="table" id="tablaConsig">
+            <thead><tr><th>Auto</th><th>Dueño</th><th>Estado</th><th class="num">Publicado</th><th class="num">Venta</th><th class="num">Comisión CH</th><th class="num">A pagar al dueño</th><th>Pagado</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Consultas -->
+      <section class="view" id="view-consultas" hidden>
+        <div class="view-head">
+          <h1>Consultas</h1>
+          <span class="muted">Llegan solas desde el formulario "Cotizá tu auto" de la página</span>
+        </div>
+        <div class="chips" id="filtrosConsultas">
+          <button data-f="abiertas" class="is-on">Abiertas</button>
+          <button data-f="nueva">Nuevas</button>
+          <button data-f="contactado">Contactado</button>
+          <button data-f="negociacion">En negociación</button>
+          <button data-f="cerrada">Cerradas</button>
+          <button data-f="descartada">Descartadas</button>
+          <button data-f="todas">Todas</button>
+        </div>
+        <div id="consultasList" class="lead-list"></div>
+      </section>
+
+      <!-- Reporte mensual -->
+      <section class="view" id="view-reporte" hidden>
+        <div class="view-head">
+          <h1 id="repTitulo">Reporte</h1>
+          <div class="head-actions">
+            <input type="month" id="repMes" />
+            <button class="btn btn-solid btn-small" id="printBtn">Imprimir / PDF</button>
+          </div>
+        </div>
+        <div class="kpis" id="repKpis"></div>
+        <div class="card">
+          <div class="card-head"><h2>Autos vendidos en el mes</h2></div>
+          <div class="table-wrap flat"><table class="table" id="repVendidos"><thead><tr><th>Auto</th><th>Tipo</th><th class="num">Compra</th><th class="num">Arreglos</th><th class="num">Venta</th><th class="num">Ganancia</th><th class="num">Días</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="card"><div class="card-head"><h2>Gastos en arreglos del mes</h2><span class="muted" id="repGastosTot"></span></div><div id="repGastos" class="mini-list"></div></div>
+          <div class="card"><div class="card-head"><h2>Autos que entraron</h2><span class="muted" id="repIngTot"></span></div><div id="repIngresos" class="mini-list"></div></div>
+        </div>
       </section>
     </main>
   </div>
@@ -170,6 +223,11 @@
             <label>Fecha de venta<input name="fecha_venta" type="date" /></label>
           </div>
           <label class="only-vendido">Comprador<input name="comprador" placeholder="Nombre / teléfono" /></label>
+          <div class="only-consig checks">
+            <label class="check"><input type="checkbox" name="gastos_dueno" /> Los arreglos se le descuentan al dueño</label>
+            <label class="check only-vendido"><input type="checkbox" name="pagado_dueno" /> Ya se le pagó al dueño</label>
+            <label class="only-vendido">Fecha de pago al dueño<input name="fecha_pago_dueno" type="date" /></label>
+          </div>
         </fieldset>
 
         <fieldset>
@@ -180,6 +238,13 @@
         </fieldset>
 
         <fieldset>
+          <legend>Fotos y papeles</legend>
+          <p class="hint">Fotos del auto, cédula, título, VTV, boleto. Solo los ven ustedes.</p>
+          <div id="archivos" class="archivos"></div>
+          <label class="btn btn-ghost btn-small upload">+ Subir fotos o papeles<input type="file" id="fileInput" multiple accept="image/*,application/pdf" hidden /></label>
+        </fieldset>
+
+        <fieldset>
           <legend>Notas</legend>
           <textarea name="notas" rows="3" placeholder="Detalles, papeles, lo que haga falta recordar"></textarea>
         </fieldset>
@@ -187,7 +252,7 @@
 
       <div class="drawer-foot">
         <button type="button" class="btn btn-danger btn-small" id="borrarBtn">Borrar</button>
-        <span class="spacer"></span>
+        <span class="spacer muted" id="editadoPor"></span>
         <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
         <button type="submit" class="btn btn-solid">Guardar</button>
       </div>

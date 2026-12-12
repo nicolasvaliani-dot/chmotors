@@ -233,3 +233,51 @@ h1 { font-weight: 300; font-size: 34px; letter-spacing: -.01em; }
 h1::after { content: ""; display: inline-block; width: .18em; height: .18em; border-radius: 50%; background: currentColor; margin-left: .08em; }
 .login { background: linear-gradient(rgba(46, 45, 116, .03) 1px, transparent 1px) 0 0 / 100% 48px, var(--paper); }
 @media (max-width: 720px) { .top-right a.btn { padding: 0 10px; letter-spacing: .1em; } }
+
+/* ===== Saludo, consignaciones, consultas, archivos, reporte ===== */
+.saludo-sub { font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.quien { font-size: 11px; font-weight: 600; color: var(--indigo); letter-spacing: .06em; }
+.tab-n { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px; border-radius: 8px; background: var(--bad); color: #fff; font-size: 9px; letter-spacing: 0; }
+.tabs { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.tab { white-space: nowrap; flex: none; }
+.checks { display: grid; gap: 10px; }
+.check { display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--indigo); flex: none; }
+.wa { color: var(--good); text-decoration: underline; text-underline-offset: 2px; }
+.table-wrap.flat { border: 0; border-radius: 0; }
+
+.archivos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.archivos .hint { grid-column: 1 / -1; margin: 0; }
+.arch { position: relative; background: var(--white); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.arch a { display: block; aspect-ratio: 4 / 3; background: var(--paper-2); }
+.arch img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arch .doc { display: grid; place-items: center; height: 100%; font-weight: 700; letter-spacing: .2em; color: var(--indigo); font-size: 12px; }
+.arch-n { display: block; font-size: 10px; padding: 5px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.arch .del { position: absolute; top: 4px; right: 4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 2px; background: rgba(255, 255, 255, .92); color: var(--muted); font-size: 14px; }
+.arch .del.ask { background: var(--bad); color: #fff; font-size: 10px; font-weight: 700; }
+.upload { cursor: pointer; justify-self: start; width: max-content; }
+
+.lead-list { display: grid; gap: 10px; }
+.lead { display: grid; grid-template-columns: 1fr minmax(240px, 340px); gap: 16px; background: var(--white); border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; }
+.lead-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.lead-q { font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; padding: 4px 8px; border-radius: 2px; background: var(--paper); color: var(--indigo); }
+.lead-q.q-consignar { background: var(--indigo); color: #fff; }
+.lead-q.q-comprar { color: var(--good); }
+.lead-who { margin-top: 8px; font-size: 13px; font-weight: 500; }
+.lead-side { display: grid; gap: 8px; align-content: start; }
+.lead-side select, .lead-side input { height: 36px; font-size: 13px; }
+@media (max-width: 720px) { .lead { grid-template-columns: 1fr; } .tabs { justify-content: flex-start; } }
+
+#repMes { width: auto; height: 36px; font-size: 12px; }
+
+@media print {
+  .top, .drawer, .toast, .head-actions, .chips { display: none !important; }
+  .view { display: none !important; }
+  #view-reporte { display: block !important; }
+  body { background: #fff; font-size: 12px; }
+  .main { padding: 0; max-width: none; }
+  .kpi, .card { break-inside: avoid; }
+  .kpi.hero { background: #fff; color: var(--ink); border: 2px solid var(--indigo); }
+  .kpi.hero .kpi-label, .kpi.hero .kpi-sub { color: var(--muted); }
+  #view-reporte::before { content: "CH MOTORS."; display: block; font-weight: 700; font-size: 22px; color: var(--indigo); margin-bottom: 10px; }
+}

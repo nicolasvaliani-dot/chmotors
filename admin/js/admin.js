@@ -22,6 +22,9 @@
   const ESTADOS = { preparacion: "En preparación", venta: "En venta", reservado: "Reservado", vendido: "Vendido" };
 
   let autos = [];
+  let consultas = [];
+  let usuario = "";
+  const fotosDemo = {}; // en demo las fotos viven solo mientras la página está abierta
   let filtro = "todos";
   let periodo = "mes";
   let editando = null;
@@ -35,11 +38,13 @@
     const compra = consig ? 0 : n(a.precio_compra);
     const vendido = a.estado === "vendido";
     const ingreso = consig ? n(a.comision) : vendido ? n(a.precio_venta) : n(a.precio_publicado);
-    const costo = compra + gastado + (vendido ? 0 : falta);
-    const ganancia = vendido ? ingreso - compra - gastado : ingreso ? ingreso - costo : null;
+    const gastosCH = consig && a.gastos_dueno ? 0 : 1; // en consignación los arreglos pueden ir a cuenta del dueño
+    const costo = compra + (gastado + (vendido ? 0 : falta)) * gastosCH;
+    const ganancia = vendido ? ingreso - compra - gastado * gastosCH : ingreso ? ingreso - costo : null;
+    const aPagar = consig && vendido ? n(a.precio_venta) - n(a.comision) - (a.gastos_dueno ? gastado : 0) : 0;
     const base = compra + gastado;
     return {
-      gastado, falta, compra, consig, vendido, ganancia,
+      gastado, falta, compra, consig, vendido, ganancia, aPagar,
       invertido: compra + gastado,
       margen: vendido && base > 0 && !consig ? ganancia / base : null,
       dias: days(a.fecha_ingreso, vendido ? a.fecha_venta : null),
@@ -52,16 +57,22 @@
     if (DEMO) {
       const raw = localStorage.getItem(LS_KEY);
       autos = raw ? JSON.parse(raw) : ejemplo();
-      if (!raw) guardarDemo();
+      const rc = localStorage.getItem(LS_KEY + "_consultas");
+      consultas = rc && rc !== "[]" ? JSON.parse(rc) : consultasEjemplo();
+      guardarDemo();
       return;
     }
+    const rc = await sb.from("consultas").select("*").order("creado", { ascending: false });
+    consultas = rc.error ? [] : rc.data;
     const { data, error } = await sb.from("autos").select("id, datos").order("creado", { ascending: false });
     if (error) return toast("No se pudieron cargar los autos");
     autos = data.map((r) => ({ ...r.datos, id: r.id }));
   }
-  function guardarDemo() { localStorage.setItem(LS_KEY, JSON.stringify(autos)); }
+  function guardarDemo() { localStorage.setItem(LS_KEY, JSON.stringify(autos)); localStorage.setItem(LS_KEY + "_consultas", JSON.stringify(consultas)); }
 
   async function guardarAuto(a) {
+    a.editado_por = usuario || a.editado_por || "";
+    a.editado = new Date().toISOString();
     if (DEMO) {
       const i = autos.findIndex((x) => x.id === a.id);
       if (i >= 0) autos[i] = a; else autos.unshift(a);
@@ -118,6 +129,16 @@
   });
 
   async function entrar() {
+    if (!DEMO) {
+      const { data } = await sb.auth.getUser();
+      const local = ((data.user && data.user.email) || "").split("@")[0].toLowerCase();
+      usuario = (CFG.nombres && CFG.nombres[local]) || (local ? local[0].toUpperCase() + local.slice(1) : "");
+    }
+    if (DEMO) usuario = "Matías";
+    const h = new Date().getHours();
+    const saludo = usuario ? `Hola de nuevo, ${usuario}` : (h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches");
+    $("#saludo").textContent = saludo;
+    $("#quien").textContent = usuario;
     $("#login").hidden = true;
     $("#app").hidden = false;
     await cargar();
@@ -142,7 +163,7 @@
   }));
   $("#buscar").addEventListener("input", renderAutos);
 
-  function render() { renderResumen(); renderAutos(); renderPendientes(); }
+  function render() { renderResumen(); renderAutos(); renderPendientes(); renderConsig(); renderConsultas(); renderReporte(); }
 
   /* ---------- Resumen ---------- */
   function enPeriodo(fecha) {
@@ -262,14 +283,18 @@
 
   /* ---------- Ficha ---------- */
   const form = $("#autoForm");
-  const CAMPOS = ["marca", "modelo", "version", "anio", "km", "patente", "color", "tipo", "estado", "fecha_ingreso", "precio_compra", "proveedor", "dueno", "dueno_tel", "comision", "precio_publicado", "precio_venta", "fecha_venta", "comprador", "notas"];
+  const CAMPOS = ["marca", "modelo", "version", "anio", "km", "patente", "color", "tipo", "estado", "fecha_ingreso", "precio_compra", "proveedor", "dueno", "dueno_tel", "comision", "precio_publicado", "precio_venta", "fecha_venta", "comprador", "notas", "gastos_dueno", "pagado_dueno", "fecha_pago_dueno"];
+  const setCampo = (k, v) => { const el = form.elements[k]; if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? ""; };
+  const getCampo = (k) => { const el = form.elements[k]; return el.type === "checkbox" ? el.checked : el.value.trim(); };
 
-  function abrir(id) {
-    const a = id ? autos.find((x) => x.id === id) : { id: uid(), tipo: "compra", estado: "preparacion", fecha_ingreso: today(), trabajos: [] };
+  function abrir(id, base) {
+    const a = id ? autos.find((x) => x.id === id) : { id: uid(), tipo: "compra", estado: "preparacion", fecha_ingreso: today(), trabajos: [], ...(base || {}) };
     editando = structuredClone(a);
     $("#drawerTitle").textContent = id ? `${a.marca} ${a.modelo}` : "Nuevo auto";
     $("#borrarBtn").hidden = !id;
-    CAMPOS.forEach((k) => { form.elements[k].value = a[k] ?? ""; });
+    CAMPOS.forEach((k) => setCampo(k, a[k]));
+    $("#editadoPor").textContent = a.editado_por ? `Última edición: ${a.editado_por}${a.editado ? " · " + new Date(a.editado).toLocaleDateString("es-AR") : ""}` : "";
+    renderArchivos();
     renderTrabajos();
     actualizarFicha();
     $("#drawer").hidden = false;
@@ -282,7 +307,8 @@
   $("#nuevoBtn").addEventListener("click", () => abrir(null));
 
   function leerForm() {
-    CAMPOS.forEach((k) => { editando[k] = form.elements[k].value.trim(); });
+    CAMPOS.forEach((k) => { editando[k] = getCampo(k); });
+    if (editando.pagado_dueno && !editando.fecha_pago_dueno) editando.fecha_pago_dueno = today();
     if (editando.estado === "vendido" && !editando.fecha_venta) editando.fecha_venta = today();
   }
 
@@ -318,11 +344,13 @@
     $$(".only-compra", form).forEach((el) => (el.hidden = consig));
     $$(".only-consig", form).forEach((el) => (el.hidden = !consig));
     $$(".only-vendido", form).forEach((el) => (el.hidden = editando.estado !== "vendido"));
+    $$(".only-consig .only-vendido", form).forEach((el) => (el.hidden = !consig || editando.estado !== "vendido"));
     const g = c.ganancia;
     $("#calc").innerHTML = `
       <div><span class="l">${consig ? "Comisión" : "Compra"}</span><span class="v">${money(consig ? n(editando.comision) : c.compra)}</span></div>
       <div><span class="l">Gastado en arreglos</span><span class="v">${money(c.gastado)}</span></div>
       <div><span class="l">Falta gastar</span><span class="v" style="color:var(--warn)">${money(c.falta)}</span></div>
+      ${consig && c.vendido ? `<div><span class="l">A pagar al dueño</span><span class="v">${money(c.aPagar)}${editando.pagado_dueno ? ' <small class="pos">pagado</small>' : ""}</span></div>` : ""}
       <div class="big"><span class="l">${c.vendido ? "Ganancia" : "Ganancia estimada"}</span><span class="v">${g == null ? "—" : money(g)}</span></div>`;
   }
   form.addEventListener("input", (e) => { if (!e.target.closest(".trab")) actualizarFicha(); });
@@ -373,6 +401,199 @@
       { id: uid(), marca: "Land Rover", modelo: "Range Rover Sport", version: "HSE", anio: 2020, km: 38000, patente: "AD 987 RR", color: "Negro", tipo: "consignacion", estado: "vendido", fecha_ingreso: d(2, 1), dueno: "Diego P.", comision: 5000, precio_publicado: 92000, precio_venta: 90000, fecha_venta: d(1, 12), trabajos: [t("Detailing completo", 450, true, d(2, 3))] },
       { id: uid(), marca: "Mercedes-Benz", modelo: "C300", version: "AMG Line", anio: 2022, km: 12000, patente: "AF 147 MB", color: "Gris", tipo: "compra", estado: "vendido", fecha_ingreso: d(5, 5), precio_compra: 46000, precio_publicado: 53000, precio_venta: 52000, fecha_venta: d(4, 2), trabajos: [t("Service", 600, true, d(5, 7))] },
       { id: uid(), marca: "Toyota", modelo: "Hilux GR-S", version: "4x4 AT", anio: 2023, km: 9000, patente: "AG 258 TY", color: "Blanco", tipo: "compra", estado: "reservado", fecha_ingreso: d(0, 1), precio_compra: 49000, precio_publicado: 55000, trabajos: [t("Lámina de seguridad", 300, true, d(0, 3))], notas: "Seña de US$ 2.000 recibida. Entrega la semana que viene." }
+    ];
+  }
+
+
+  /* ---------- Fotos y papeles (Supabase Storage, carpeta por auto) ---------- */
+  const BUCKET = "autos";
+  async function renderArchivos() {
+    const box = $("#archivos");
+    const id = editando && editando.id;
+    if (!id) return;
+    let items = [];
+    if (DEMO) items = fotosDemo[id] || [];
+    else {
+      box.innerHTML = `<p class="hint">Cargando…</p>`;
+      const { data, error } = await sb.storage.from(BUCKET).list(id, { sortBy: { column: "created_at", order: "desc" } });
+      if (error) { box.innerHTML = `<p class="hint">Falta activar el espacio para fotos en Supabase.</p>`; return; }
+      const paths = data.filter((f) => f.name !== ".emptyFolderPlaceholder").map((f) => id + "/" + f.name);
+      if (paths.length) {
+        const { data: urls } = await sb.storage.from(BUCKET).createSignedUrls(paths, 3600);
+        items = (urls || []).map((u) => ({ path: u.path, url: u.signedUrl, name: u.path.split("/").pop().replace(/^\d+-/, "") }));
+      }
+    }
+    if (!editando || editando.id !== id) return;
+    box.innerHTML = items.length ? items.map((f) => {
+      const img = /\.(jpe?g|png|webp|gif|heic)$/i.test(f.name);
+      return `<div class="arch"><a href="${esc(f.url)}" target="_blank" rel="noopener">${img ? `<img src="${esc(f.url)}" alt="" loading="lazy" />` : `<span class="doc">PDF</span>`}</a><span class="arch-n" title="${esc(f.name)}">${esc(f.name)}</span><button type="button" class="del" data-p="${esc(f.path)}" aria-label="Borrar archivo">×</button></div>`;
+    }).join("") : `<p class="hint">Todavía no hay archivos.</p>`;
+    $$(".arch .del", box).forEach((b) => b.addEventListener("click", async () => {
+      if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = "¿Borrar?"; b.classList.add("ask"); return; }
+      if (DEMO) fotosDemo[id] = (fotosDemo[id] || []).filter((f) => f.path !== b.dataset.p);
+      else await sb.storage.from(BUCKET).remove([b.dataset.p]);
+      renderArchivos();
+    }));
+  }
+  $("#fileInput").addEventListener("change", async (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (!files.length || !editando) return;
+    const id = editando.id;
+    toast(`Subiendo ${files.length} archivo${files.length > 1 ? "s" : ""}…`);
+    for (const f of files) {
+      const limpio = f.name.normalize("NFD").replace(/[^\w.\-]+/g, "_");
+      const path = `${id}/${Date.now()}-${limpio}`;
+      if (DEMO) (fotosDemo[id] = fotosDemo[id] || []).unshift({ path, url: URL.createObjectURL(f), name: limpio });
+      else {
+        const { error } = await sb.storage.from(BUCKET).upload(path, f);
+        if (error) { toast("No se pudo subir " + f.name); continue; }
+      }
+    }
+    toast("Listo");
+    renderArchivos();
+  });
+
+  /* ---------- Consignaciones ---------- */
+  function renderConsig() {
+    const list = autos.filter((a) => a.tipo === "consignacion");
+    const cs = list.map(calc);
+    const debe = list.reduce((s, a, i) => s + (cs[i].vendido && !a.pagado_dueno ? cs[i].aPagar : 0), 0);
+    const anio = String(new Date().getFullYear());
+    const comis = list.reduce((s, a, i) => s + (cs[i].vendido && (a.fecha_venta || "").startsWith(anio) ? n(a.comision) : 0), 0);
+    const activos = list.filter((a) => a.estado !== "vendido").length;
+    const pendPago = list.filter((a, i) => cs[i].vendido && !a.pagado_dueno).length;
+    $("#consigKpis").innerHTML = [
+      kpi("Le debemos a dueños", money(debe), pendPago ? `${pendPago} auto${pendPago > 1 ? "s" : ""} vendido${pendPago > 1 ? "s" : ""} sin pagar` : "Todo pagado", debe ? "hero" : ""),
+      kpi("Autos en consignación", String(activos), "Sin vender todavía"),
+      kpi("Comisiones este año", money(comis), "Autos de consignación vendidos")
+    ].join("");
+    const tb = $("#tablaConsig tbody");
+    tb.innerHTML = list.length ? list.map((a, i) => {
+      const c = cs[i];
+      const tel = String(a.dueno_tel || "").replace(/\D/g, "");
+      return `<tr data-id="${a.id}">
+        <td><div class="car-t">${esc(a.marca)} ${esc(a.modelo)}</div><div class="car-s">${[a.anio, a.patente].filter(Boolean).map(esc).join(" · ")}</div></td>
+        <td><div>${esc(a.dueno || "—")}</div>${tel ? `<a class="car-s wa" href="https://wa.me/${tel.startsWith("54") ? tel : "549" + tel}" target="_blank" rel="noopener">${esc(a.dueno_tel)}</a>` : ""}</td>
+        <td><span class="est est-${a.estado}">${ESTADOS[a.estado]}</span></td>
+        <td class="num">${moneyOrDash(n(a.precio_publicado))}</td>
+        <td class="num">${c.vendido ? money(n(a.precio_venta)) : "—"}</td>
+        <td class="num">${moneyOrDash(n(a.comision))}</td>
+        <td class="num"><b>${c.vendido ? money(c.aPagar) : "—"}</b></td>
+        <td>${c.vendido ? `<label class="check" data-stop><input type="checkbox" data-pagar="${a.id}" ${a.pagado_dueno ? "checked" : ""} /> ${a.pagado_dueno ? (a.fecha_pago_dueno ? new Date(a.fecha_pago_dueno + "T12:00").toLocaleDateString("es-AR") : "Sí") : "No"}</label>` : ""}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="8" class="empty">No hay autos en consignación.</td></tr>`;
+    $$("#tablaConsig tbody tr[data-id]").forEach((tr) => tr.addEventListener("click", (e) => { if (!e.target.closest("[data-stop], a")) abrir(tr.dataset.id); }));
+    $$("#tablaConsig [data-pagar]").forEach((cb) => cb.addEventListener("change", async () => {
+      const a = structuredClone(autos.find((x) => x.id === cb.dataset.pagar));
+      a.pagado_dueno = cb.checked; a.fecha_pago_dueno = cb.checked ? today() : "";
+      if (await guardarAuto(a)) { toast(cb.checked ? "Marcado como pagado" : "Marcado como no pagado"); render(); }
+    }));
+  }
+
+  /* ---------- Consultas (leads del formulario de la web) ---------- */
+  const EST_C = { nueva: "Nueva", contactado: "Contactado", negociacion: "En negociación", cerrada: "Cerrada", descartada: "Descartada" };
+  const QUIERE = { vender: "Vender", consignar: "Consignar", comprar: "Comprar" };
+  let filtroC = "abiertas";
+  $$("#filtrosConsultas button").forEach((b) => b.addEventListener("click", () => {
+    filtroC = b.dataset.f;
+    $$("#filtrosConsultas button").forEach((x) => x.classList.toggle("is-on", x === b));
+    renderConsultas();
+  }));
+  async function guardarConsulta(c) {
+    if (DEMO) { guardarDemo(); return true; }
+    const { id, estado, notas } = c;
+    const { error } = await sb.from("consultas").update({ estado, notas }).eq("id", id);
+    if (error) { toast("No se pudo guardar la consulta"); return false; }
+    return true;
+  }
+  function renderConsultas() {
+    const nuevas = consultas.filter((c) => (c.estado || "nueva") === "nueva").length;
+    $("#nConsultas").hidden = !nuevas;
+    $("#nConsultas").textContent = nuevas;
+    const list = consultas.filter((c) => {
+      const e = c.estado || "nueva";
+      return filtroC === "todas" || (filtroC === "abiertas" ? !["cerrada", "descartada"].includes(e) : e === filtroC);
+    });
+    $("#consultasList").innerHTML = list.length ? list.map((c) => {
+      const tel = String(c.telefono || "").replace(/\D/g, "");
+      const auto = [c.marca, c.modelo].filter(Boolean).join(" ") || "Auto sin especificar";
+      return `<div class="lead" data-id="${c.id}">
+        <div class="lead-main">
+          <div class="lead-top"><span class="lead-q q-${esc(c.tipo)}">${QUIERE[c.tipo] || "Consulta"}</span><span class="muted">${new Date(c.creado).toLocaleString("es-AR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
+          <div class="car-t">${esc(auto)}</div>
+          <div class="car-s">${[c.anio, c.km ? n(String(c.km).replace(/\D/g, "")).toLocaleString("es-AR") + " km" : ""].filter(Boolean).map(esc).join(" · ")}</div>
+          <div class="lead-who">${esc(c.nombre || "Sin nombre")}${tel ? ` · <a class="wa" href="https://wa.me/${tel}" target="_blank" rel="noopener">${esc(c.telefono)}</a>` : ""}</div>
+        </div>
+        <div class="lead-side">
+          <select data-estado>${Object.entries(EST_C).map(([k, v]) => `<option value="${k}" ${(c.estado || "nueva") === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+          <input data-notas value="${esc(c.notas || "")}" placeholder="Notas (ej: le ofrecimos US$ 50.000)" />
+          ${c.tipo !== "comprar" ? `<button type="button" class="btn btn-ghost btn-small" data-cargar>Cargar como auto</button>` : ""}
+        </div>
+      </div>`;
+    }).join("") : `<p class="empty">No hay consultas ${filtroC === "todas" ? "todavía" : "con ese filtro"}.</p>`;
+    $$("#consultasList .lead").forEach((el) => {
+      const c = consultas.find((x) => String(x.id) === el.dataset.id);
+      $("[data-estado]", el).addEventListener("change", async (e) => { c.estado = e.target.value; if (await guardarConsulta(c)) { toast("Consulta actualizada"); renderConsultas(); renderReporte(); } });
+      $("[data-notas]", el).addEventListener("change", async (e) => { c.notas = e.target.value; if (await guardarConsulta(c)) toast("Nota guardada"); });
+      const cargar = $("[data-cargar]", el);
+      if (cargar) cargar.addEventListener("click", () => abrir(null, {
+        marca: c.marca || "", modelo: c.modelo || "", anio: c.anio || "", km: String(c.km || "").replace(/\D/g, ""),
+        tipo: c.tipo === "consignar" ? "consignacion" : "compra", dueno: c.tipo === "consignar" ? c.nombre || "" : "", dueno_tel: c.telefono || "",
+        notas: `Vino por la web (${new Date(c.creado).toLocaleDateString("es-AR")}). Contacto: ${c.nombre || ""} ${c.telefono || ""}`.trim()
+      }));
+    });
+  }
+
+  /* ---------- Reporte mensual ---------- */
+  const repMes = $("#repMes");
+  repMes.value = today().slice(0, 7);
+  repMes.addEventListener("change", renderReporte);
+  $("#printBtn").addEventListener("click", () => { try { window.print(); } catch (e) { toast("Imprimí con Ctrl+P / Cmd+P"); } });
+  function renderReporte() {
+    const m = repMes.value || today().slice(0, 7);
+    const [y, mm] = m.split("-").map(Number);
+    const nombreMes = new Date(y, mm - 1, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+    $("#repTitulo").textContent = "Reporte de " + nombreMes;
+    const vend = autos.filter((a) => a.estado === "vendido" && (a.fecha_venta || "").startsWith(m));
+    const cv = vend.map(calc);
+    const ganancia = cv.reduce((s, c) => s + c.ganancia, 0);
+    const facturado = vend.reduce((s, a) => s + n(a.precio_venta), 0);
+    const gastos = [];
+    autos.forEach((a) => (a.trabajos || []).forEach((t) => { if (t.hecho && (t.fecha || "").startsWith(m)) gastos.push({ a, t }); }));
+    const gastoTot = gastos.reduce((s, g) => s + n(g.t.monto), 0);
+    const ingresos = autos.filter((a) => (a.fecha_ingreso || "").startsWith(m));
+    const compras = ingresos.filter((a) => a.tipo !== "consignacion").reduce((s, a) => s + n(a.precio_compra), 0);
+    const leads = consultas.filter((c) => (c.creado || "").startsWith(m));
+    $("#repKpis").innerHTML = [
+      kpi("Ganancia del mes", money(ganancia), `${vend.length} auto${vend.length === 1 ? "" : "s"} vendido${vend.length === 1 ? "" : "s"}`, "hero"),
+      kpi("Total vendido", money(facturado), "Suma de precios de venta"),
+      kpi("Gastado en arreglos", money(gastoTot), `${gastos.length} trabajos hechos`),
+      kpi("Autos comprados", money(compras), `${ingresos.length} autos entraron al salón`),
+      kpi("Consultas de la web", String(leads.length), `${leads.filter((c) => c.estado === "cerrada").length} cerradas`)
+    ].join("");
+    const tb = $("#repVendidos tbody");
+    tb.innerHTML = vend.length ? vend.map((a, i) => {
+      const c = cv[i];
+      return `<tr data-id="${a.id}"><td><div class="car-t">${esc(a.marca)} ${esc(a.modelo)}</div><div class="car-s">${[a.anio, a.patente].filter(Boolean).map(esc).join(" · ")}</div></td><td>${c.consig ? "Consignación" : "Compra"}</td><td class="num">${c.consig ? "—" : money(c.compra)}</td><td class="num">${moneyOrDash(c.gastado)}</td><td class="num">${money(n(a.precio_venta))}</td><td class="num ${c.ganancia >= 0 ? "pos" : "neg"}">${money(c.ganancia)}</td><td class="num">${c.dias}</td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="empty">No hubo ventas este mes.</td></tr>`;
+    $("#repVendidos tfoot").innerHTML = vend.length ? `<tr><td>Total</td><td></td><td class="num">${money(cv.reduce((s, c) => s + c.compra, 0))}</td><td class="num">${money(cv.reduce((s, c) => s + c.gastado, 0))}</td><td class="num">${money(facturado)}</td><td class="num">${money(ganancia)}</td><td></td></tr>` : "";
+    $$("#repVendidos tbody tr[data-id]").forEach((tr) => tr.addEventListener("click", () => abrir(tr.dataset.id)));
+    $("#repGastosTot").textContent = money(gastoTot);
+    $("#repGastos").innerHTML = gastos.length ? gastos.map(({ a, t }) => `<div class="mini" data-id="${a.id}"><span class="mini-t">${esc(t.desc)}</span><span class="mini-v">${money(n(t.monto))}</span><span class="mini-s">${esc(a.marca)} ${esc(a.modelo)} · ${new Date(t.fecha + "T12:00").toLocaleDateString("es-AR")}</span></div>`).join("") : `<p class="empty">Sin gastos cargados este mes.</p>`;
+    $("#repIngTot").textContent = ingresos.length + " autos";
+    $("#repIngresos").innerHTML = ingresos.length ? ingresos.map((a) => `<div class="mini" data-id="${a.id}"><span class="mini-t">${esc(a.marca)} ${esc(a.modelo)}${a.tipo === "consignacion" ? '<span class="tag-consig">Consig.</span>' : ""}</span><span class="mini-v">${a.tipo === "consignacion" ? "—" : money(n(a.precio_compra))}</span><span class="mini-s">${ESTADOS[a.estado]} · entró el ${new Date(a.fecha_ingreso + "T12:00").toLocaleDateString("es-AR")}</span></div>`).join("") : `<p class="empty">No entraron autos este mes.</p>`;
+    $$("#view-reporte .mini").forEach((el) => el.addEventListener("click", () => abrir(el.dataset.id)));
+  }
+
+  function consultasEjemplo() {
+    const h = Date.now();
+    const hace = (hs) => new Date(h - hs * 36e5).toISOString();
+    return [
+      { id: 1, creado: hace(3), tipo: "consignar", marca: "Porsche", modelo: "Cayenne Coupé", anio: "2021", km: "32000", nombre: "Federico", telefono: "11 6000-0001", estado: "nueva", notas: "" },
+      { id: 2, creado: hace(20), tipo: "vender", marca: "BMW", modelo: "X5 xDrive40i", anio: "2020", km: "51000", nombre: "Carolina", telefono: "11 6000-0002", estado: "nueva", notas: "" },
+      { id: 3, creado: hace(50), tipo: "comprar", marca: "Mercedes-Benz", modelo: "GLE Coupé", anio: "2022", km: "", nombre: "Juan Pablo", telefono: "11 6000-0003", estado: "contactado", notas: "Busca negro, hasta US$ 95.000" },
+      { id: 4, creado: hace(120), tipo: "vender", marca: "Audi", modelo: "Q8", anio: "2019", km: "60000", nombre: "Sofía", telefono: "11 6000-0004", estado: "negociacion", notas: "Le ofrecimos US$ 62.000, pide 66" }
     ];
   }
 
