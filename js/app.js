@@ -105,21 +105,6 @@
   }
 
   function fillInfo(a) {
-    $(".chips").innerHTML = [a.anio, fmtKm(a.km), a.combustible, a.transmision].filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join("");
-    $(".price").textContent = a.precio || "Consultar";
-    $(".sample-badge").hidden = !a.ejemplo;
-    $$(".js-consultar").forEach(el => el.href = waLink(`Hola CH MOTORS! Me interesa el ${a.marca} ${a.modelo} ${a.anio || ""}`));
-    $(".specs-list").innerHTML = [
-      ["Año", a.anio], ["Kilómetros", fmtKm(a.km)], ["Motor", a.motor], ["Combustible", a.combustible], ["Caja", a.transmision], ["Precio", a.precio]
-    ].filter(r => r[1]).map(([k, v], i) => `<div style="transition-delay:${.4 + i * .07}s"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
-
-    const fotos = (a.galeria && a.galeria.length) ? a.galeria.slice(0, 4) : [null, null, null, null];
-    const labels = ["Tablero", "Volante", "Asientos", "Baúl"];
-    $(".gallery-row").innerHTML = fotos.map((src, i) => `
-      <div class="shot" style="transition-delay:${.3 + i * .08}s" data-src="${src ? esc(src) : ""}" data-label="${labels[i]}">
-        ${src ? `<img src="${esc(src)}" alt="Foto ${i + 1} del ${esc(a.marca)} ${esc(a.modelo)}" loading="lazy"/>`
-              : `<div class="ph" style="background:linear-gradient(${120 + i * 40}deg,#24234f,#3c3b7e 60%,#1b1a45)"><span>${labels[i]} · ejemplo</span></div>`}
-      </div>`).join("");
     $(".counter .cur").textContent = String(idx + 1).padStart(2, "0");
     $(".counter .tot").textContent = String(autos.length).padStart(2, "0");
     $(".counter .bar i").style.transform = `scaleX(${(idx + 1) / autos.length})`;
@@ -203,7 +188,7 @@
     const degPerPx = 180 / (Math.PI * wheelR);
     const o = { duration: dur, easing: ease, fill: "forwards" };
 
-    const outAnim = old.animate([{ transform: `translateX(${fromPx}px)` }, { transform: `translateX(${-dir * W}px)` }], o);
+    const outAnim = old.animate([{ transform: `translateX(${fromPx}px)`, filter: "blur(0px)" }, { transform: `translateX(${-dir * W * .5}px)`, filter: "blur(5px)", offset: .5 }, { transform: `translateX(${-dir * W}px)`, filter: "blur(8px)" }], o);
     rollWheels(old, fromPx * degPerPx, (-dir * W) * degPerPx, o);
     outAnim.onfinish = () => old.remove();
     exitTitle(dir);
@@ -212,7 +197,7 @@
     const a = autos[idx];
     const neo = makeCar(a);
     carEl = neo;
-    const inAnim = neo.animate([{ transform: `translateX(${dir * W + fromPx}px)` }, { transform: "translateX(0)" }], o);
+    const inAnim = neo.animate([{ transform: `translateX(${dir * W + fromPx}px)`, filter: "blur(8px)" }, { transform: `translateX(${(dir * W + fromPx) * .5}px)`, filter: "blur(5px)", offset: .5 }, { transform: "translateX(0)", filter: "blur(0px)" }], o);
     rollWheels(neo, (dir * W + fromPx) * degPerPx, 0, o);
 
     setTimeout(() => {
@@ -230,18 +215,13 @@
     };
   }
 
-  /* ---------- Detalle ---------- */
-  function openDetail() {
-    stage.classList.add("detail");
-    if (lenis) lenis.scrollTo(0); else scrollTo({ top: 0, behavior: "smooth" });
-  }
-  function closeDetail() { stage.classList.remove("detail"); }
+  function closeDetail() {}
 
   /* ---------- Arrastrar / deslizar ---------- */
   function enableDrag() {
     let startX = 0, startY = 0, dx = 0, dragging = false, decided = false, startT = 0;
     const down = e => {
-      if (busy || stage.classList.contains("detail") || e.target.closest("a,button")) return;
+      if (busy || e.target.closest("a,button")) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       dragging = true; decided = false; startX = e.clientX; startY = e.clientY; dx = 0; startT = performance.now();
     };
@@ -297,31 +277,24 @@
     }, { passive: true });
   }
 
-  /* ---------- Listado ---------- */
-  function renderGrid() {
-    const grid = $(".grid");
-    grid.innerHTML = autos.map((a, i) => `
-      <article class="card" data-i="${i}" tabindex="0" data-cursor="Ver">
-        ${a.ejemplo ? '<span class="tag">Ejemplo</span>' : ""}
-        <p class="card-brand">${esc(a.marca)}</p>
-        <h3 class="card-model">${esc(a.modelo)}</h3>
-        <div class="card-car">${carMarkup(a)}</div>
-        <div class="card-foot">
-          <span class="card-meta">${esc(a.anio)} · ${fmtKm(a.km)}</span>
-          <span class="card-price">${esc(a.precio || "Consultar")}</span>
-        </div>
+  /* ---------- Vendidos y stock ---------- */
+  function renderLists(data) {
+    const sold = $(".sold");
+    sold.innerHTML = (data.vendidos || []).map(v => `
+      <article class="sold-card">
+        <span class="sold-badge"><i></i>${v.nota ? "Vendido en " + esc(v.nota.toLowerCase()) : "Vendido"}</span>
+        <h3>${esc(v.marca)} ${esc(v.modelo)}</h3>
+        <p class="muted">${esc(v.anio)} · ${fmtKm(v.km)}</p>
+        <p class="sold-price">${esc(v.precio)}</p>
       </article>`).join("");
-    $$(".card", grid).forEach((c, i) => {
-      c.style.transitionDelay = `${(i % 4) * .09}s`;
-      revealIO.observe(c);
-      const open = () => {
-        const n = +c.dataset.i;
-        if (lenis) lenis.scrollTo(0, { duration: 1.2 }); else scrollTo({ top: 0, behavior: "smooth" });
-        setTimeout(() => { n === idx ? openDetail() : go(n); }, 900);
-      };
-      c.addEventListener("click", open);
-      c.addEventListener("keydown", e => e.key === "Enter" && open());
-    });
+    const stock = $(".stock");
+    stock.innerHTML = (data.stock || []).map(v => `
+      <a class="stock-row" href="${esc(CFG.motordil || "#")}" target="_blank" rel="noopener" data-cursor="Ver">
+        <span class="stock-year">${esc(v.anio)}</span>
+        <span><span class="stock-name">${esc(v.marca)} ${esc(v.modelo)}</span><span class="stock-ver" style="display:block">${esc(v.version || "")} · ${fmtKm(v.km)}</span></span>
+        <span class="stock-price">${esc(v.precio || "Consultar")}</span>
+      </a>`).join("");
+    $$(".sold-card, .stock-row").forEach((c, i) => { c.style.transitionDelay = `${(i % 4) * .07}s`; revealIO.observe(c); });
   }
 
   /* ---------- Apariciones al hacer scroll ---------- */
@@ -349,20 +322,6 @@
     marquee.w = track.firstElementChild.getBoundingClientRect().width;
   }
 
-  /* ---------- Visor ---------- */
-  function lightbox() {
-    const lb = document.createElement("div");
-    lb.className = "lightbox";
-    document.body.appendChild(lb);
-    $(".gallery-row").addEventListener("click", e => {
-      const s = e.target.closest(".shot");
-      if (!s) return;
-      lb.innerHTML = s.dataset.src ? `<img src="${s.dataset.src}" alt=""/>` : `<div class="ph-big" style="background:linear-gradient(130deg,#24234f,#3c3b7e 60%,#1b1a45)">${s.dataset.label} · foto de ejemplo</div>`;
-      requestAnimationFrame(() => lb.classList.add("open"));
-    });
-    lb.addEventListener("click", () => lb.classList.remove("open"));
-  }
-
   /* ---------- Contacto ---------- */
   function contact() {
     $$(".js-whatsapp").forEach(el => el.href = waLink("Hola CH MOTORS! Quería hacer una consulta."));
@@ -370,6 +329,9 @@
     $(".js-whatsapp-text").textContent = CFG.whatsappTexto || "";
     $(".js-instagram-text").textContent = "@" + (CFG.instagram || "");
     $(".js-direccion-text").textContent = CFG.direccion || "";
+    $$(".js-vender").forEach(el => el.href = waLink("Hola CH MOTORS! Quiero vender mi auto. Es un "));
+    $$(".js-mapa").forEach(el => el.href = CFG.mapa || "#");
+    $$(".js-motordil").forEach(el => el.href = CFG.motordil || "#");
     $(".js-year").textContent = new Date().getFullYear();
   }
 
@@ -382,7 +344,7 @@
       cursor.el.classList.add("on");
       const t = e.target.closest("[data-cursor], a, button");
       const lbl = t && t.dataset.cursor;
-      const inDetail = stage.classList.contains("detail") && t === stage;
+      const inDetail = false;
       cursor.el.classList.toggle("big", !!lbl && !inDetail);
       cursor.el.classList.toggle("hide", !!t && !lbl && t !== stage);
       cursor.label.textContent = lbl && !inDetail ? lbl : "";
@@ -423,6 +385,9 @@
     if (howR.bottom > 0 && howR.top < H) how.style.transform = `translate3d(${(howR.top / H) * -120}px, -50%, 0)`;
     const bl = $(".big-logo"), blR = bl.getBoundingClientRect();
     if (blR.top < H) bl.style.transform = `translate3d(0, ${Math.max(0, (blR.top - H * .45)) * .25}px, 0)`;
+
+    const bn = $(".banner"), bnR = bn.getBoundingClientRect();
+    if (bnR.bottom > 0 && bnR.top < H) $(".banner-img").style.transform = `translate3d(0, ${(bnR.top / H) * -12}%, 0) scale(1.05)`;
 
     // Cursor con retardo suave
     if (finePointer) {
@@ -529,8 +494,9 @@
 
     try {
       const r = await fetch("data/autos.json", { cache: "no-store" });
-      autos = (await r.json()).autos || [];
-    } catch (e) { autos = []; }
+      window.__data = await r.json();
+      autos = window.__data.vitrina || [];
+    } catch (e) { autos = []; window.__data = {}; }
 
     try { await document.fonts.ready; } catch (e) {}
     intro();
@@ -538,19 +504,15 @@
 
     splitHeadings();
     buildMarquee();
-    renderGrid();
-    lightbox();
+    renderLists(window.__data);
     enableDrag();
     enableCursor();
 
     $(".next").addEventListener("click", () => go(idx + 1, 1));
     $(".prev").addEventListener("click", () => go(idx - 1, -1));
-    $(".js-detalles").addEventListener("click", openDetail);
-    $(".back").addEventListener("click", closeDetail);
     document.addEventListener("keydown", e => {
       if (e.key === "ArrowRight") go(idx + 1, 1);
       if (e.key === "ArrowLeft") go(idx - 1, -1);
-      if (e.key === "Escape") { closeDetail(); $(".lightbox")?.classList.remove("open"); }
     });
     addEventListener("pointermove", e => {
       mouse.x = (e.clientX / innerWidth - .5) * 2;

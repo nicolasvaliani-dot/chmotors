@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CH MOTORS · Autos seleccionados</title>
-  <meta name="claude:search" content="Página web de una concesionaria de autos con intro animada del logo CH que se agranda y te mete en la página. Vitrina donde cada auto entra rodando con su marca y modelo en letras gigantes detrás; se pasa de auto con flechas o arrastrando, y la ficha muestra datos y fotos del interior. Estilo azul índigo y blanco, tipo showroom." />
-  <meta name="description" content="CH MOTORS. Autos seleccionados. Consultanos por WhatsApp." />
+  <title>CH MOTORS · Vehículos premium</title>
+  <meta name="claude:search" content="Página de CH MOTORS, agencia de vehículos premium en Palermo que asesora para vender tu auto y ofrece stock seleccionado. Abre con el logo CH que se agranda, sigue una vitrina donde los autos entran deslizándose con su nombre gigante detrás, servicios, proceso de venta, vendidos y stock. Estilo azul índigo y blanco, tipo showroom." />
+  <meta name="description" content="CH MOTORS. Vehículos premium en Palermo. Asesoramiento experto para vender tu auto." />
   <meta name="theme-color" content="#2E2D74" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,8 +32,9 @@
     </a>
     <nav class="nav">
       <a href="#inicio">Inicio</a>
-      <a href="#autos">Autos</a>
-      <a href="#como">Cómo trabajamos</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#vendidos">Vendidos</a>
+      <a href="#stock">Stock</a>
       <a href="#contacto">Contacto</a>
     </nav>
     <a class="btn btn-small btn-solid js-whatsapp" href="#" target="_blank" rel="noopener" data-cursor="Escribinos">WhatsApp</a>
@@ -41,13 +42,8 @@
 
   <main>
     <!-- Vitrina principal -->
-    <section id="inicio" class="stage" aria-roledescription="carrusel" aria-label="Autos destacados" data-cursor="Arrastrá">
+    <section id="inicio" class="stage" aria-roledescription="carrusel" aria-label="Autos de CH MOTORS" data-cursor="Arrastrá">
       <div class="stage-mark" aria-hidden="true">CH<i></i></div>
-
-      <button class="back" type="button" aria-label="Volver">
-        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Volver</span>
-      </button>
 
       <div class="stage-title">
         <div class="title-par">
@@ -63,33 +59,19 @@
         </div>
       </div>
 
-      <span class="sample-badge" hidden>Auto de ejemplo</span>
-
       <div class="stage-info">
-        <div class="chips"></div>
-        <p class="price"></p>
+        <p class="tagline">Vehículos premium<i class="sep"></i>La mejor experiencia del mercado</p>
         <div class="actions">
-          <a class="btn btn-solid js-consultar" href="#" target="_blank" rel="noopener">Consultar</a>
-          <button class="btn btn-ghost js-detalles" type="button">Detalles</button>
+          <a class="btn btn-solid js-vender" href="#" target="_blank" rel="noopener">Quiero vender mi auto</a>
+          <a class="btn btn-ghost" href="#stock">Ver stock</a>
         </div>
-      </div>
-
-      <aside class="specs" aria-label="Ficha técnica">
-        <p class="specs-title">Ficha</p>
-        <dl class="specs-list"></dl>
-      </aside>
-
-      <div class="gallery">
-        <p class="gallery-title">Mirá por dentro</p>
-        <div class="gallery-row"></div>
-        <a class="btn btn-solid js-consultar" href="#" target="_blank" rel="noopener">Quiero este auto</a>
       </div>
 
       <div class="stage-nav">
         <button class="arrow prev" type="button" aria-label="Auto anterior">
           <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <div class="counter"><span class="cur">01</span><span class="bar"><i></i></span><span class="tot">04</span></div>
+        <div class="counter"><span class="cur">01</span><span class="bar"><i></i></span><span class="tot">03</span></div>
         <button class="arrow next" type="button" aria-label="Auto siguiente">
           <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -111,39 +93,104 @@
       <div class="marquee-track"></div>
     </div>
 
-    <!-- Listado -->
-    <section id="autos" class="section">
-      <div class="section-head">
-        <p class="eyebrow">Stock disponible</p>
-        <h2 data-split>Nuestros autos<i class="h-dot"></i></h2>
+    <!-- Servicios -->
+    <section id="servicios" class="section">
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">Lo que hacemos</p>
+          <h2 data-split>Tu auto, en buenas manos<i class="h-dot"></i></h2>
+        </div>
+        <p class="lead" data-reveal>En CH no vendemos autos y listo: te acompañamos en todo el camino, ya sea que quieras vender el tuyo o encontrar el próximo.</p>
       </div>
-      <div class="grid"></div>
+      <div class="services">
+        <article class="service" data-reveal data-cursor="Vender">
+          <div class="service-img" style="background-image:url(assets/fotos/corvette.jpg)"></div>
+          <div class="service-body">
+            <span class="service-k">01</span>
+            <h3>Vendé tu auto</h3>
+            <p>Asesoramiento experto para vender tu auto: lo valuamos, lo mostramos como se merece y nos ocupamos de encontrar al comprador.</p>
+            <a class="service-link js-vender" href="#" target="_blank" rel="noopener">Quiero vender el mío <span>→</span></a>
+          </div>
+        </article>
+        <article class="service" data-reveal data-cursor="Ver stock">
+          <div class="service-img" style="background-image:url(assets/fotos/bmw.jpg)"></div>
+          <div class="service-body">
+            <span class="service-k">02</span>
+            <h3>Comprá premium</h3>
+            <p>Una selección de usados premium y de alta gama, elegidos uno por uno para que compres tranquilo.</p>
+            <a class="service-link" href="#stock">Ver el stock <span>→</span></a>
+          </div>
+        </article>
+        <article class="service" data-reveal data-cursor="Visitanos">
+          <div class="service-img" style="background-image:url(assets/fotos/g63.jpg)"></div>
+          <div class="service-body">
+            <span class="service-k">03</span>
+            <h3>VIP Car Lounge</h3>
+            <p>Nuestro espacio en Palermo para conocer los autos con tiempo, sin apuro y con la atención que esperás.</p>
+            <a class="service-link js-mapa" href="#" target="_blank" rel="noopener">Cómo llegar <span>→</span></a>
+          </div>
+        </article>
+      </div>
     </section>
 
-    <!-- Cómo trabajamos -->
+    <!-- Foto grande -->
+    <section class="banner" aria-label="La experiencia CH">
+      <div class="banner-img" style="background-image:url(assets/fotos/g63.jpg)"></div>
+      <div class="banner-text">
+        <p class="eyebrow light">CH MOTORS</p>
+        <h2 data-split>La mejor experiencia del mercado<i class="h-dot"></i></h2>
+      </div>
+    </section>
+
+    <!-- Cómo vendemos tu auto -->
     <section id="como" class="how">
       <div class="how-mark" aria-hidden="true">CH<i></i></div>
       <div class="how-inner">
-        <p class="eyebrow light">La experiencia CH</p>
+        <p class="eyebrow light">Vender con CH</p>
         <h2 data-split>Así de simple<i class="h-dot"></i></h2>
         <div class="steps">
           <article class="step" data-reveal>
             <span class="step-n">C</span>
-            <h3>Elegís</h3>
-            <p>Mirá el stock acá y escribinos por el auto que te guste.</p>
+            <h3>Nos escribís</h3>
+            <p>Contanos qué auto tenés por WhatsApp y coordinamos.</p>
           </article>
           <article class="step" data-reveal>
             <span class="step-n">H</span>
-            <h3>Lo ves</h3>
-            <p>Coordinamos para que lo veas en persona y lo pruebes.</p>
+            <h3>Te asesoramos</h3>
+            <p>Lo vemos, te decimos cuánto vale y lo preparamos para mostrarlo.</p>
           </article>
           <article class="step" data-reveal>
             <span class="step-n step-dot"><i></i></span>
-            <h3>Te lo llevás</h3>
-            <p>Te acompañamos con los papeles hasta que salís manejando.</p>
+            <h3>Lo vendemos</h3>
+            <p>Nos encargamos de los interesados hasta que se concreta la venta.</p>
           </article>
         </div>
+        <a class="btn btn-white js-vender" href="#" target="_blank" rel="noopener" data-reveal>Empezar ahora</a>
       </div>
+    </section>
+
+    <!-- Vendidos -->
+    <section id="vendidos" class="section">
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">Ya pasaron por CH</p>
+          <h2 data-split>Vendidos<i class="h-dot"></i></h2>
+        </div>
+        <p class="lead" data-reveal>Algunos de los autos que vendimos últimamente.</p>
+      </div>
+      <div class="sold"></div>
+    </section>
+
+    <!-- Stock -->
+    <section id="stock" class="section section-alt">
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">Disponibles hoy</p>
+          <h2 data-split>Stock<i class="h-dot"></i></h2>
+        </div>
+        <a class="btn btn-ghost js-motordil" href="#" target="_blank" rel="noopener" data-reveal>Ver fotos en Motordil</a>
+      </div>
+      <div class="stock"></div>
     </section>
 
     <!-- Contacto -->
@@ -151,13 +198,13 @@
       <div class="contact-inner">
         <div data-reveal>
           <p class="eyebrow">Hablemos</p>
-          <h2 data-split>¿Encontraste el tuyo?</h2>
-          <p class="contact-text">Escribinos y te respondemos al toque.</p>
+          <h2 data-split>¿Vendés o comprás?</h2>
+          <p class="contact-text">Escribinos y te respondemos al toque. Estamos en Palermo, Buenos Aires.</p>
         </div>
         <div class="contact-cards">
           <a class="contact-card js-whatsapp" href="#" target="_blank" rel="noopener" data-reveal data-cursor="Escribinos"><span>WhatsApp</span><strong class="js-whatsapp-text"></strong></a>
           <a class="contact-card js-instagram" href="#" target="_blank" rel="noopener" data-reveal data-cursor="Seguinos"><span>Instagram</span><strong class="js-instagram-text"></strong></a>
-          <div class="contact-card" data-reveal><span>Dirección</span><strong class="js-direccion-text"></strong></div>
+          <a class="contact-card js-mapa" href="#" target="_blank" rel="noopener" data-reveal data-cursor="Ir"><span>Dónde estamos</span><strong class="js-direccion-text"></strong></a>
         </div>
       </div>
       <div class="big-logo" aria-hidden="true">
@@ -165,7 +212,7 @@
         <span class="bl-motors">MOTORS.</span>
       </div>
       <footer class="footer">
-        <small>© <span class="js-year"></span> CH MOTORS</small>
+        <small>© <span class="js-year"></span> CH MOTORS · Vehículos premium</small>
         <a href="#inicio">Volver arriba ↑</a>
       </footer>
     </section>

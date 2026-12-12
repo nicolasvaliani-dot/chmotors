@@ -1,72 +1,26 @@
 {
-  "autos": [
-    {
-      "id": "toyota-hilux",
-      "ejemplo": true,
-      "marca": "Toyota",
-      "modelo": "Hilux SRX",
-      "anio": 2022,
-      "km": 48000,
-      "precio": "USD 38.500",
-      "combustible": "Diésel",
-      "transmision": "Automática",
-      "motor": "2.8 TDI",
-      "color": "#1f2a44",
-      "imagen": "",
-      "carroceria": "pickup",
-      "descripcion": "Auto de ejemplo. Única mano, service oficial al día, cubiertas nuevas.",
-      "galeria": []
-    },
-    {
-      "id": "vw-golf",
-      "ejemplo": true,
-      "marca": "Volkswagen",
-      "modelo": "Golf GTI",
-      "anio": 2020,
-      "km": 61000,
-      "precio": "USD 27.900",
-      "combustible": "Nafta",
-      "transmision": "Automática DSG",
-      "motor": "2.0 TSI",
-      "color": "#b8bcc6",
-      "imagen": "",
-      "carroceria": "hatch",
-      "descripcion": "Auto de ejemplo. Impecable, con techo solar y llantas de 18\".",
-      "galeria": []
-    },
-    {
-      "id": "peugeot-408",
-      "ejemplo": true,
-      "marca": "Peugeot",
-      "modelo": "408 Allure",
-      "anio": 2021,
-      "km": 35000,
-      "precio": "Consultar",
-      "combustible": "Nafta",
-      "transmision": "Manual",
-      "motor": "1.6 THP",
-      "color": "#9b1c2c",
-      "imagen": "",
-      "carroceria": "sedan",
-      "descripcion": "Auto de ejemplo. Muy cuidado, ideal familia, baúl enorme.",
-      "galeria": []
-    },
-    {
-      "id": "ford-ranger",
-      "ejemplo": true,
-      "marca": "Ford",
-      "modelo": "Ranger Limited",
-      "anio": 2023,
-      "km": 22000,
-      "precio": "USD 41.000",
-      "combustible": "Diésel",
-      "transmision": "Automática",
-      "motor": "3.2 TDCi",
-      "color": "#2e2d74",
-      "imagen": "",
-      "carroceria": "pickup",
-      "descripcion": "Auto de ejemplo. 4x4, cúpula, garantía de fábrica vigente.",
-      "galeria": []
-    }
+  "vitrina": [
+    { "marca": "Chevrolet", "modelo": "Corvette", "imagen": "assets/autos/corvette.webp" },
+    { "marca": "Mercedes-AMG", "modelo": "G 63", "imagen": "assets/autos/g63.webp" },
+    { "marca": "BMW", "modelo": "Serie 4", "imagen": "assets/autos/bmw.webp" }
+  ],
+  "stock": [
+    { "anio": 2026, "marca": "BMW", "modelo": "Serie 2", "version": "240i Coupé Performance", "km": 15000, "precio": "USD 74.990" },
+    { "anio": 2018, "marca": "BMW", "modelo": "X3", "version": "40i Performance", "km": 143000, "precio": "USD 54.999" },
+    { "anio": 2012, "marca": "Audi", "modelo": "S4", "version": "V6 TFSI", "km": 111000, "precio": "USD 33.900" },
+    { "anio": 2022, "marca": "Jeep", "modelo": "Compass", "version": "2.0 TD Limited", "km": 39900, "precio": "USD 27.900" },
+    { "anio": 2018, "marca": "BMW", "modelo": "X1", "version": "25i xLine", "km": 97000, "precio": "USD 25.890" },
+    { "anio": 2016, "marca": "BMW", "modelo": "Serie 1", "version": "120i Active", "km": 140000, "precio": "USD 20.499" },
+    { "anio": 2005, "marca": "BMW", "modelo": "Serie 5", "version": "545i Premium", "km": 149900, "precio": "USD 17.499" },
+    { "anio": 2025, "marca": "Fiat", "modelo": "Pulse Abarth", "version": "1.3T", "km": 11000, "precio": "ARS 36.500.000" }
+  ],
+  "vendidos": [
+    { "anio": 2026, "marca": "BMW", "modelo": "330i", "km": 2500, "precio": "USD 71.000" },
+    { "anio": 1998, "marca": "BMW", "modelo": "Z3 2.8 Roadster", "km": 68300, "precio": "USD 46.000", "nota": "Subasta" },
+    { "anio": 2019, "marca": "BMW", "modelo": "X2 20 Sport", "km": 66600, "precio": "USD 33.900" },
+    { "anio": 2014, "marca": "BMW", "modelo": "535i", "km": 119000, "precio": "USD 28.900" },
+    { "anio": 2025, "marca": "Kia", "modelo": "K3 Cross GT", "km": 5900, "precio": "USD 26.500" },
+    { "anio": 2023, "marca": "Ford", "modelo": "Ranger XLS 4x4", "km": 27900, "precio": "USD 22.100", "nota": "Subasta" },
+    { "anio": 2013, "marca": "BMW", "modelo": "328i Sport", "km": 195000, "precio": "USD 15.400", "nota": "Subasta" }
   ]
 }
