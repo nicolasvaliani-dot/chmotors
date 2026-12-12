@@ -1,1 +1,337 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>CH MOTORS</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=admin/"></head><body><a href="admin/">Panel CH MOTORS</a></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CH MOTORS · Usados exclusivos</title>
+  <meta name="claude:search" content="Página de CH MOTORS, agencia de compra, venta y consignación de usados de alta gama con salón en Olivos. Abre con el logo CH que se agranda, sigue una vitrina donde los autos entran deslizándose con su nombre gigante detrás, servicios, cómo funciona la consignación, un plano animado del salón, autos vendidos y un formulario para cotizar tu auto por WhatsApp. Estilo azul índigo y blanco, tipo showroom." />
+  <meta name="description" content="CH MOTORS. Compra, venta y consignación de usados de alta gama. Salón en Olivos. Cotizá tu auto por WhatsApp." />
+  <meta name="theme-color" content="#2E2D74" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="is-intro">
+
+  <!-- Intro: el logo aparece y la cámara entra por el punto -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-logo">
+      <div class="il-top"><span class="il-c">C</span><span class="il-h">H</span><span class="il-dot"></span></div>
+      <div class="il-motors">MOTORS.</div>
+    </div>
+    <button class="intro-skip" type="button">Saltar</button>
+  </div>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
+
+  <header class="topbar">
+    <a href="#inicio" class="logo" aria-label="CH MOTORS inicio">
+      <span class="logo-top">CH<i class="logo-dot"></i></span>
+      <span class="logo-motors">MOTORS.</span>
+    </a>
+    <nav class="nav">
+      <a href="#inicio">Inicio</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#porque">Por qué CH</a>
+      <a href="#salon">Salón</a>
+      <a href="#vendidos">Vendidos</a>
+      <a href="#cotizar">Cotizar</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="btn btn-small btn-ghost js-whatsapp" href="#" target="_blank" rel="noopener" data-cursor="Escribinos"><span>WhatsApp</span><i class="btn-arrow">↗</i></a>
+  </header>
+
+  <main>
+    <!-- Vitrina principal -->
+    <section id="inicio" class="stage" aria-roledescription="carrusel" aria-label="Autos de CH MOTORS" data-cursor="Arrastrá">
+      <div class="stage-mark" aria-hidden="true">CH<i></i></div>
+
+      <div class="stage-title">
+        <div class="title-par">
+          <p class="brand"><span class="brand-inner"></span></p>
+          <h1 class="model" aria-live="polite"></h1>
+        </div>
+      </div>
+
+      <div class="car-wrap">
+        <div class="par">
+          <div class="cars"></div>
+          <div class="car-shadow"></div>
+        </div>
+      </div>
+
+      <div class="stage-info">
+        <p class="hero-claim">Tu auto premium, vendido como se merece<i class="h-dot"></i></p>
+        <p class="tagline">Compra<i class="sep"></i>Venta<i class="sep"></i>Consignación<i class="sep"></i>Usados de alta gama</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="#cotizar"><span>Cotizá tu auto</span><i class="btn-arrow">→</i></a>
+          <a class="btn btn-ghost" href="#servicios"><span>Qué hacemos</span></a>
+        </div>
+      </div>
+
+      <div class="stage-nav">
+        <button class="arrow prev" type="button" aria-label="Auto anterior">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="counter"><span class="cur">01</span><span class="bar"><i></i></span><span class="tot">03</span></div>
+        <button class="arrow next" type="button" aria-label="Auto siguiente">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="socials">
+        <a class="js-instagram" href="#" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+        </a>
+        <a class="js-whatsapp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z" fill="currentColor"/></svg>
+        </a>
+        <span class="socials-line"></span>
+      </div>
+    </section>
+
+    <!-- Cinta de marca -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track"></div>
+    </div>
+
+
+    <!-- Números reales -->
+    <section class="stats" aria-label="CH en números">
+      <div class="stat" data-reveal><span class="stat-n" data-count="131000" data-prefix="+">0</span><span class="stat-l">vistas en nuestras últimas 3 subastas</span></div>
+      <div class="stat" data-reveal><span class="stat-n" data-count="2400" data-prefix="+">0</span><span class="stat-l">seguidores en Instagram</span></div>
+      <div class="stat" data-reveal><span class="stat-n" data-count="10">0</span><span class="stat-l">lugares de exposición en Olivos</span></div>
+      <div class="stat" data-reveal><span class="stat-n" data-count="8">0</span><span class="stat-l">autos vendidos en los últimos meses</span></div>
+    </section>
+
+    <!-- Servicios -->
+    <section id="servicios" class="section">
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">Compra · Venta · Consignación</p>
+          <h2 data-split>Usados exclusivos de alta gama<i class="h-dot"></i></h2>
+        </div>
+        <p class="lead" data-reveal>Si querés vender tu auto, dejarlo en consignación o encontrar el próximo, en CH te asesoramos con la experiencia de quien vive de los autos premium.</p>
+      </div>
+      <div class="services">
+        <article class="service" data-reveal data-cursor="Cotizar">
+          <div class="service-img" style="background-image:url(assets/fotos/bmw.jpg)"></div>
+          <div class="service-body">
+            <span class="service-k">01 / Compra</span>
+            <h3>Te compramos tu auto</h3>
+            <p>Mandanos los datos de tu auto y te hacemos una propuesta. Sin vueltas y con asesoramiento experto.</p>
+            <a class="service-link" href="#cotizar">Cotizar mi auto <span>→</span></a>
+          </div>
+        </article>
+        <article class="service" data-reveal data-cursor="Consignar">
+          <div class="service-img" style="background-image:url(assets/fotos/g63.jpg)"></div>
+          <div class="service-body">
+            <span class="service-k">02 / Consignación</span>
+            <h3>Lo vendemos por vos</h3>
+            <p>Lo exhibimos en nuestro salón de Olivos, lo producimos con fotos y video, y nos ocupamos de los interesados hasta cerrar la venta.</p>
+            <a class="service-link" href="#cotizar">Dejarlo en consignación <span>→</span></a>
+          </div>
+        </article>
+        <article class="service" data-reveal data-cursor="Consultar">
+          <div class="service-img" style="background-image:url(assets/fotos/corvette.jpg)"></div>
+          <div class="service-body">
+            <span class="service-k">03 / Venta</span>
+            <h3>Encontrá el próximo</h3>
+            <p>Unidades seleccionadas, con servicios al día y entrega inmediata. Y si no lo tenemos, lo buscamos.</p>
+            <a class="service-link js-buscar" href="#" target="_blank" rel="noopener">Contame qué buscás <span>→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+
+    <!-- Comparación -->
+    <section id="porque" class="section compare-sec">
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">Por qué con CH</p>
+          <h2 data-split>Vender solo te cuesta más<i class="h-dot"></i></h2>
+        </div>
+        <p class="lead" data-reveal>Tiempo, curiosos, regateos y riesgo. Nosotros nos ocupamos de todo eso para que vos solo firmes.</p>
+      </div>
+      <div class="compare" data-reveal>
+        <div class="cmp-head"><span></span><span>Por tu cuenta</span><span class="cmp-ch">Con CH<i></i></span></div>
+        <div class="cmp-row"><span>Fotos</span><span>Con el celular, en la vereda</span><span>Producción profesional con video</span></div>
+        <div class="cmp-row"><span>Dónde se ve</span><span>Tu cochera</span><span>Salón en Olivos, IG y Motordil</span></div>
+        <div class="cmp-row"><span>Interesados</span><span>Mensajes a toda hora y curiosos</span><span>Filtramos y atendemos nosotros</span></div>
+        <div class="cmp-row"><span>Precio</span><span>Adivinar y regatear solo</span><span>Valuación experta del mercado premium</span></div>
+        <div class="cmp-row"><span>Seguridad</span><span>Desconocidos en tu casa</span><span>Todo pasa en nuestro salón</span></div>
+        <div class="cmp-row"><span>Tu tiempo</span><span>Semanas de idas y vueltas</span><span>Vos seguís con tu vida</span></div>
+      </div>
+      <div class="cta-line" data-reveal>
+        <a class="btn btn-solid" href="#cotizar"><span>Quiero que lo vendan por mí</span><i class="btn-arrow">→</i></a>
+      </div>
+    </section>
+
+    <!-- Foto grande -->
+    <section class="banner" aria-label="La experiencia CH">
+      <div class="banner-img" style="background-image:url(assets/fotos/g63.jpg)"></div>
+      <div class="banner-text">
+        <p class="eyebrow light">CH MOTORS · Usados exclusivos</p>
+        <h2 data-split>La mejor experiencia del mercado<i class="h-dot"></i></h2>
+      </div>
+    </section>
+
+    <!-- Cómo funciona la consignación -->
+    <section id="como" class="how">
+      <div class="how-mark" aria-hidden="true">CH<i></i></div>
+      <div class="how-inner">
+        <p class="eyebrow light">Consignación con CH</p>
+        <h2 data-split>Así de simple<i class="h-dot"></i></h2>
+        <div class="steps">
+          <article class="step" data-reveal>
+            <span class="step-n">C</span>
+            <h3>Cotizás</h3>
+            <p>Nos pasás los datos de tu auto y te decimos cuánto vale de verdad.</p>
+          </article>
+          <article class="step" data-reveal>
+            <span class="step-n">H</span>
+            <h3>Lo preparamos</h3>
+            <p>Detailing, fotos y video profesionales, y a la vidriera de nuestro salón y redes.</p>
+          </article>
+          <article class="step" data-reveal>
+            <span class="step-n step-dot"><i></i></span>
+            <h3>Se vende</h3>
+            <p>Atendemos a cada interesado y te acompañamos hasta que se concreta.</p>
+          </article>
+        </div>
+        <a class="btn btn-white" href="#cotizar" data-reveal><span>Empezar ahora</span><i class="btn-arrow">→</i></a>
+      </div>
+    </section>
+
+    <!-- Salón Olivos -->
+    <section id="salon" class="section salon">
+      <div class="salon-text">
+        <p class="eyebrow">Nuestro salón</p>
+        <h2 data-split>Olivos<i class="h-dot"></i></h2>
+        <p class="lead" data-reveal>Un espacio pensado para que cada auto se vea como se merece.</p>
+        <ul class="salon-list">
+          <li data-reveal data-zone="spots"><span class="salon-n">10</span><span>autos en exposición permanente</span></li>
+          <li data-reveal data-zone="detailing"><span class="salon-n">01</span><span>área de detailing con luz profesional</span></li>
+          <li data-reveal data-zone="foto"><span class="salon-n">01</span><span>spot de fotos para producir cada unidad</span></li>
+          <li data-reveal data-zone="rotonda"><span class="salon-n">Ø13</span><span>metros de rotonda para maniobrar sin apuro</span></li>
+        </ul>
+      </div>
+      <div class="plan" data-reveal aria-label="Plano del salón de Olivos">
+        <svg viewBox="0 0 380 560" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(46,45,116,.06)" stroke-width="1"/></pattern>
+            <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(46,45,116,.35)" stroke-width="2"/></pattern>
+          </defs>
+          <rect width="380" height="560" fill="url(#grid)"/>
+          <path class="plan-wall" d="M20 140 L20 540 M20 140 L120 30 L360 30 L360 540 M140 540 L260 540"/>
+          <g class="z z-rotonda"><circle cx="195" cy="155" r="105" class="plan-dash"/><circle cx="195" cy="155" r="26" class="plan-fill"/><text x="195" y="88" class="plan-t">ROTONDA</text></g>
+          <g class="z z-oficina"><rect x="28" y="160" width="56" height="125" class="plan-dash"/><text x="56" y="225" class="plan-t" transform="rotate(-90 56 225)">OFICINA</text></g>
+          <g class="z z-foto"><rect x="148" y="320" width="86" height="80" class="plan-soft"/><text x="191" y="365" class="plan-t">SPOT FOTOS</text></g>
+          <g class="z z-spots">
+            <g class="spot" style="--i:0"><rect x="30" y="300" width="90" height="36" rx="6"/></g>
+            <g class="spot" style="--i:1"><rect x="30" y="342" width="90" height="36" rx="6"/></g>
+            <g class="spot" style="--i:2"><rect x="30" y="384" width="90" height="36" rx="6"/></g>
+            <g class="spot" style="--i:3"><rect x="30" y="426" width="90" height="36" rx="6"/></g>
+            <g class="spot" style="--i:4"><rect x="30" y="468" width="90" height="36" rx="6"/></g>
+            <g class="spot" style="--i:5"><rect x="30" y="510" width="90" height="24" rx="6"/></g>
+            <g class="spot" style="--i:6"><rect x="262" y="300" width="90" height="36" rx="6"/></g>
+            <g class="spot" style="--i:7"><rect x="262" y="342" width="90" height="36" rx="6"/></g>
+            <g class="spot" style="--i:8"><rect x="262" y="384" width="90" height="36" rx="6"/></g>
+            <g class="spot" style="--i:9"><rect x="262" y="426" width="90" height="36" rx="6"/></g>
+          </g>
+          <g class="z z-detailing"><rect x="262" y="470" width="90" height="64" fill="url(#hatch)" class="plan-line"/><text x="307" y="506" class="plan-t strong">DETAILING</text></g>
+          <path class="plan-arrow" d="M170 520 V430 M212 430 V520"/>
+          <text x="200" y="556" class="plan-t">PORTÓN</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Vendidos -->
+    <section id="vendidos" class="section">
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">Resultados</p>
+          <h2 data-split>Autos que ya vendimos<i class="h-dot"></i></h2>
+        </div>
+        <p class="lead" data-reveal>Algunas de las unidades que pasaron por CH en los últimos meses.</p>
+      </div>
+      <div class="sold"></div>
+      <div class="cta-line" data-reveal>
+        <p class="cta-q">¿El próximo es el tuyo?</p>
+        <a class="btn btn-solid" href="#cotizar"><span>Cotizá tu auto</span><i class="btn-arrow">→</i></a>
+      </div>
+    </section>
+
+    <!-- Cotizar -->
+    <section id="cotizar" class="quote">
+      <div class="quote-inner">
+        <div data-reveal>
+          <p class="eyebrow light">Cotizá en un minuto</p>
+          <p class="scarce"><i></i>Solo 10 lugares de exposición en el salón</p>
+          <h2 data-split>¿Cuánto vale tu auto?</h2>
+          <p class="quote-text">Completá estos datos y te llegan directo a nuestro WhatsApp. Sin compromiso: te respondemos con una propuesta de compra o de consignación.</p>
+        </div>
+        <form class="quote-form" data-reveal novalidate>
+          <div class="seg" role="radiogroup" aria-label="Qué querés hacer">
+            <label><input type="radio" name="tipo" value="vender" checked><span>Vender</span></label>
+            <label><input type="radio" name="tipo" value="consignar"><span>Consignar</span></label>
+            <label><input type="radio" name="tipo" value="comprar"><span>Comprar</span></label>
+          </div>
+          <div class="f-row">
+            <label class="f"><input name="marca" placeholder=" " autocomplete="off"><span>Marca</span></label>
+            <label class="f"><input name="modelo" placeholder=" " autocomplete="off"><span>Modelo y versión</span></label>
+          </div>
+          <div class="f-row">
+            <label class="f"><input name="anio" inputmode="numeric" placeholder=" " autocomplete="off"><span>Año</span></label>
+            <label class="f"><input name="km" inputmode="numeric" placeholder=" " autocomplete="off"><span>Kilómetros</span></label>
+          </div>
+          <label class="f"><input name="nombre" placeholder=" " autocomplete="given-name"><span>Tu nombre</span></label>
+          <a class="btn btn-solid btn-block js-quote" href="#" target="_blank" rel="noopener"><span>Enviar por WhatsApp</span><i class="btn-arrow">→</i></a>
+          <p class="f-note">Se abre WhatsApp con tu mensaje listo para enviar.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Contacto -->
+    <section id="contacto" class="contact">
+      <div class="contact-inner">
+        <div data-reveal>
+          <p class="eyebrow">Hablemos</p>
+          <h2 data-split>Estamos para ayudarte</h2>
+          <p class="contact-text">Escribinos y te respondemos al toque.</p>
+        </div>
+        <div class="contact-cards">
+          <a class="contact-card js-whatsapp" href="#" target="_blank" rel="noopener" data-reveal data-cursor="Escribinos"><span>WhatsApp</span><strong class="js-whatsapp-text"></strong></a>
+          <a class="contact-card js-instagram" href="#" target="_blank" rel="noopener" data-reveal data-cursor="Seguinos"><span>Instagram</span><strong class="js-instagram-text"></strong></a>
+          <a class="contact-card" href="#salon" data-reveal data-cursor="Ver"><span>Salón</span><strong class="js-direccion-text"></strong></a>
+        </div>
+      </div>
+      <div class="big-logo" aria-hidden="true">
+        <span class="bl-top">CH<i></i></span>
+        <span class="bl-motors">MOTORS.</span>
+      </div>
+      <footer class="footer">
+        <small>© <span class="js-year"></span> CH MOTORS · Usados exclusivos</small>
+        <span class="footer-links"><a href="admin/" class="footer-admin">Acceso CH</a><a href="#inicio">Volver arriba ↑</a></span>
+      </footer>
+    </section>
+  </main>
+
+  <div class="mbar" aria-label="Acciones rápidas">
+    <a class="mbar-main" href="#cotizar">Cotizá tu auto <span>→</span></a>
+    <a class="mbar-wa js-whatsapp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z" fill="currentColor"/></svg>
+    </a>
+  </div>
+
+  <a class="wa-float js-whatsapp" href="#" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z" fill="currentColor"/></svg>
+  </a>
+
+  <script src="js/vendor/lenis.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

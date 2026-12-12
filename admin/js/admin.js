@@ -105,8 +105,10 @@
     const f = new FormData(e.target);
     if (DEMO) { $("#loginMsg").textContent = "En la demo usá el botón \"Entrar a la demo\"."; return; }
     $("#loginMsg").textContent = "";
-    const { error } = await sb.auth.signInWithPassword({ email: f.get("email"), password: f.get("password") });
-    if (error) { $("#loginMsg").textContent = "Email o contraseña incorrectos."; return; }
+    const u = String(f.get("email")).trim().toLowerCase();
+    const email = u.includes("@") ? u : u + "@" + (CFG.dominioUsuarios || "chmotors.test");
+    const { error } = await sb.auth.signInWithPassword({ email, password: f.get("password") });
+    if (error) { $("#loginMsg").textContent = "Usuario o contraseña incorrectos."; return; }
     entrar();
   });
   $("#demoBtn").addEventListener("click", () => { sessionStorage.setItem("ch_demo_in", "1"); entrar(); });
