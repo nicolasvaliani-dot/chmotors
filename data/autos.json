@@ -1,0 +1,72 @@
+{
+  "autos": [
+    {
+      "id": "toyota-hilux",
+      "ejemplo": true,
+      "marca": "Toyota",
+      "modelo": "Hilux SRX",
+      "anio": 2022,
+      "km": 48000,
+      "precio": "USD 38.500",
+      "combustible": "Diésel",
+      "transmision": "Automática",
+      "motor": "2.8 TDI",
+      "color": "#1f2a44",
+      "imagen": "",
+      "carroceria": "pickup",
+      "descripcion": "Auto de ejemplo. Única mano, service oficial al día, cubiertas nuevas.",
+      "galeria": []
+    },
+    {
+      "id": "vw-golf",
+      "ejemplo": true,
+      "marca": "Volkswagen",
+      "modelo": "Golf GTI",
+      "anio": 2020,
+      "km": 61000,
+      "precio": "USD 27.900",
+      "combustible": "Nafta",
+      "transmision": "Automática DSG",
+      "motor": "2.0 TSI",
+      "color": "#b8bcc6",
+      "imagen": "",
+      "carroceria": "hatch",
+      "descripcion": "Auto de ejemplo. Impecable, con techo solar y llantas de 18\".",
+      "galeria": []
+    },
+    {
+      "id": "peugeot-408",
+      "ejemplo": true,
+      "marca": "Peugeot",
+      "modelo": "408 Allure",
+      "anio": 2021,
+      "km": 35000,
+      "precio": "Consultar",
+      "combustible": "Nafta",
+      "transmision": "Manual",
+      "motor": "1.6 THP",
+      "color": "#9b1c2c",
+      "imagen": "",
+      "carroceria": "sedan",
+      "descripcion": "Auto de ejemplo. Muy cuidado, ideal familia, baúl enorme.",
+      "galeria": []
+    },
+    {
+      "id": "ford-ranger",
+      "ejemplo": true,
+      "marca": "Ford",
+      "modelo": "Ranger Limited",
+      "anio": 2023,
+      "km": 22000,
+      "precio": "USD 41.000",
+      "combustible": "Diésel",
+      "transmision": "Automática",
+      "motor": "3.2 TDCi",
+      "color": "#2e2d74",
+      "imagen": "",
+      "carroceria": "pickup",
+      "descripcion": "Auto de ejemplo. 4x4, cúpula, garantía de fábrica vigente.",
+      "galeria": []
+    }
+  ]
+}
