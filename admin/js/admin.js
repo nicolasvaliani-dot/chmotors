@@ -333,7 +333,10 @@
     if (await guardarAuto(editando)) { cerrar(); render(); toast("Guardado"); }
   });
   $("#borrarBtn").addEventListener("click", async () => {
-    if (!editando || !confirm(`¿Borrar ${editando.marca} ${editando.modelo}? No se puede deshacer.`)) return;
+    const btn = $("#borrarBtn");
+    if (!editando) return;
+    if (!btn.dataset.ok) { btn.dataset.ok = "1"; btn.textContent = "¿Seguro? Tocá de nuevo"; setTimeout(() => { delete btn.dataset.ok; btn.textContent = "Borrar"; }, 3000); return; }
+    delete btn.dataset.ok; btn.textContent = "Borrar";
     if (await borrarAuto(editando.id)) { cerrar(); render(); toast("Borrado"); }
   });
 
