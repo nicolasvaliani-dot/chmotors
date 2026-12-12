@@ -2,7 +2,7 @@
    La página pública lo incluye así, después de admin/js/config.js:
      <script src="admin/js/config.js"></script>
      <script src="admin/js/consultas-web.js"></script>
-   Se dispara al tocar el botón de WhatsApp (.js-quote) del formulario (.quote-form). No frena a WhatsApp si falla. */
+   Se dispara cuando se envía el formulario (.quote-form) y tiene marca y modelo. No frena a WhatsApp si falla. */
 (function () {
   "use strict";
   var CFG = window.CH_ADMIN || {};
@@ -13,7 +13,7 @@
     if (!form) return;
     var f = {};
     new FormData(form).forEach(function (v, k) { f[k] = String(v).trim().slice(0, 200); });
-    if (!f.marca && !f.modelo && !f.nombre) return; // vacío: no guardar
+    if (!f.marca || !f.modelo) return; // igual que la validación de la página: sin marca y modelo no se manda
     var datos = {
       tipo: ["vender", "consignar", "comprar"].indexOf(f.tipo) >= 0 ? f.tipo : "vender",
       marca: f.marca || null, modelo: f.modelo || null, anio: f.anio || null, km: f.km || null,
@@ -28,7 +28,7 @@
       body: clave
     }).catch(function () {});
   }
-  document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest(".js-quote")) guardar();
+  document.addEventListener("submit", function (e) {
+    if (e.target.matches && e.target.matches(".quote-form")) guardar();
   }, true);
 })();
