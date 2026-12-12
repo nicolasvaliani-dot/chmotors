@@ -233,8 +233,8 @@
     el.hidden = false;
     el.onclick = () => el.classList.add("out"); // tocar para saltear
     requestAnimationFrame(() => el.classList.add("in"));
-    setTimeout(() => el.classList.add("out"), 1900);
-    setTimeout(() => { el.hidden = true; el.classList.remove("in", "out"); }, 2650);
+    setTimeout(() => el.classList.add("out"), 1150);
+    setTimeout(() => { el.hidden = true; el.classList.remove("in", "out"); }, 1900);
   }
 
   /* ---------- Navegación ---------- */

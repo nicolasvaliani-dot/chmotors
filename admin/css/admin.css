@@ -374,6 +374,6 @@ h1::after { content: ""; display: inline-block; width: .18em; height: .18em; bor
 
 /* ===== Frase del día ===== */
 .frase { margin-top: 8px; font-size: 14px; font-weight: 500; color: var(--muted); font-style: italic; }
-.hello-frase { max-width: min(560px, 86vw); text-align: center; font-size: clamp(14px, 2vw, 18px); font-weight: 400; line-height: 1.4; margin-top: 6px; opacity: 0; transform: translateY(8px); transition: opacity .5s .4s, transform .6s .4s var(--ease-out); }
+.hello-frase { max-width: min(560px, 86vw); text-align: center; font-size: clamp(14px, 2vw, 18px); font-weight: 400; line-height: 1.4; margin-top: 6px; opacity: 0; transform: translateY(8px); transition: opacity .4s .25s, transform .5s .25s var(--ease-out); }
 .hello.in .hello-frase { opacity: .9; transform: none; }
 .hello.out .hello-frase { transform: translateY(-30px); opacity: 0; transition: transform .6s var(--ease), opacity .4s; }
