@@ -3,7 +3,7 @@
 // muestra autos de ejemplo y guarda los cambios solo en este navegador.
 // Cuando se cree la cuenta de Supabase, se pegan acá y queda todo guardado en la nube.
 window.CH_ADMIN = {
-  supabaseUrl: "",      // ej: "https://xxxx.supabase.co"
-  supabaseAnonKey: "",  // la clave "anon public" (es pública, la seguridad la da el login)
+  supabaseUrl: "https://jgjnjywurhpkxwnsxtwa.supabase.co",
+  supabaseAnonKey: "sb_publishable_dIbVPSUBfkIFbqk9jVuLKw_iUOxJDUQ", // clave pública: sin login no deja ver nada
   moneda: "USD"
 };
