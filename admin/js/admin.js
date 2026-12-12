@@ -522,10 +522,10 @@
   fMes.value = today().slice(0, 7);
   fMes.addEventListener("change", renderFijos);
   const mesAnterior = (m) => { const [y, mm] = m.split("-").map(Number); const d = new Date(y, mm - 2, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
-  function renderFijos() {
-    const m = fMes.value || today().slice(0, 7);
+  const mesFijos = () => { if (!fMes.value) fMes.value = today().slice(0, 7); return fMes.value; };
+  function fijosKpis() {
+    const m = mesFijos();
     const lista = gastosDe(m);
-    const dolar = dolarDe(m);
     const fx = fijosMes(m);
     const autosGan = autos.filter((a) => a.estado === "vendido" && (a.fecha_venta || "").startsWith(m)).reduce((s, a) => s + calc(a).ganancia, 0);
     const ars = lista.filter((g) => g.moneda === "ARS").reduce((s, g) => s + n(g.monto), 0);
@@ -534,8 +534,13 @@
       kpi("Gastos fijos del mes", money(fx.usd), ars ? `Incluye $ ${Math.round(ars).toLocaleString("es-AR")} en pesos` : `${lista.length} conceptos`),
       kpi("Ganancia de autos", money(autosGan), "Autos vendidos este mes")
     ].join("");
-    $("#dolarMes").value = dolar || "";
     $("#dolarAviso").hidden = !fx.faltaDolar;
+  }
+  function renderFijos() {
+    const m = mesFijos();
+    const lista = gastosDe(m);
+    fijosKpis();
+    $("#dolarMes").value = dolarDe(m) || "";
     $("#fijosList").innerHTML = lista.length ? lista.map((g) => `
       <div class="fijo" data-id="${g.id}">
         <input data-k="concepto" value="${esc(g.concepto)}" placeholder="Concepto (ej: alquiler del salón)" />
@@ -545,10 +550,13 @@
       </div>`).join("") : `<p class="empty">No hay gastos cargados para este mes.${gastosDe(mesAnterior(m)).length ? " Podés copiar los del mes anterior." : ""}</p>`;
     $$("#fijosList .fijo").forEach((row) => {
       const g = regs.find((x) => x.id === row.dataset.id);
-      $$("[data-k]", row).forEach((el) => el.addEventListener("change", async () => {
-        g[el.dataset.k] = el.value;
-        if (await guardarReg(g)) { toast("Guardado"); renderFijos(); renderResumen(); renderReporte(); }
-      }));
+      let t;
+      const guardarYa = async () => { clearTimeout(t); if (await guardarReg(g)) { fijosKpis(); renderResumen(); renderReporte(); } };
+      $$("[data-k]", row).forEach((el) => {
+        // guarda mientras escribís (al toque de parar) y también al salir del campo
+        el.addEventListener("input", () => { g[el.dataset.k] = el.value; clearTimeout(t); t = setTimeout(guardarYa, 600); });
+        el.addEventListener("change", () => { g[el.dataset.k] = el.value; guardarYa(); });
+      });
       $(".del", row).addEventListener("click", async (e) => {
         const b = e.currentTarget;
         if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = "¿Borrar?"; b.classList.add("ask"); return; }
@@ -558,22 +566,22 @@
     $("#copiarFijos").hidden = !gastosDe(mesAnterior(m)).length;
   }
   $("#addFijo").addEventListener("click", async () => {
-    const m = fMes.value;
+    const m = mesFijos();
     const g = { id: uid(), _tipo: "gasto_fijo", mes: m, concepto: "", categoria: "Otros", monto: "", moneda: "USD" };
     if (await guardarReg(g)) { renderFijos(); const ins = $$("#fijosList .fijo input[data-k=concepto]"); if (ins.length) ins[ins.length - 1].focus(); }
   });
   $("#copiarFijos").addEventListener("click", async () => {
-    const m = fMes.value, prev = gastosDe(mesAnterior(m));
+    const m = mesFijos(), prev = gastosDe(mesAnterior(m));
     const ya = new Set(gastosDe(m).map((g) => g.concepto.toLowerCase()));
     for (const g of prev) if (!ya.has(String(g.concepto).toLowerCase())) await guardarReg({ ...g, id: uid(), mes: m });
     toast(`Copiados ${prev.length} gastos del mes anterior`);
     renderFijos(); renderResumen(); renderReporte();
   });
   $("#dolarMes").addEventListener("change", async (e) => {
-    const m = fMes.value;
+    const m = mesFijos();
     const r = regs.find((x) => x._tipo === "dolar_mes" && x.mes === m) || { id: uid(), _tipo: "dolar_mes", mes: m };
     r.valor = e.target.value;
-    if (await guardarReg(r)) { toast("Dólar del mes guardado"); renderFijos(); renderResumen(); renderReporte(); }
+    if (await guardarReg(r)) { toast("Dólar del mes guardado"); fijosKpis(); renderResumen(); renderReporte(); }
   });
 
   function fijosEjemplo() {
