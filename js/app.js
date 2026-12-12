@@ -370,7 +370,7 @@
         `Hola CH MOTORS!${f.nombre ? " Soy " + f.nombre + "." : ""}`,
         f.tipo === "comprar" ? `Estoy buscando para comprar: ${auto}` : `Quiero ${accion} mi auto: ${auto}`,
         f.anio ? `Año: ${f.anio}` : "",
-        f.km ? `Kilómetros: ${f.km}` : ""
+        f.km ? `Kilómetros: ${(Number(String(f.km).replace(/\D/g, "")) || f.km).toLocaleString("es-AR")}` : ""
       ].filter(Boolean);
       link.href = waLink(lineas.join("\n"));
     };
