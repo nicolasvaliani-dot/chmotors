@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CH MOTORS · Panel</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#2E2D74" />
+  <meta name="claude:search" content="Panel privado de CH MOTORS para controlar cada auto: compra, arreglos hechos y pendientes, gastos, venta y ganancia, con resumen de totales." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <!-- Login -->
+  <section id="login" class="login" hidden>
+    <form class="login-card" id="loginForm" autocomplete="on">
+      <div class="logo logo-big"><span class="logo-top">CH<i class="dot"></i></span><span class="logo-motors">MOTORS.</span></div>
+      <p class="login-sub">Panel de control</p>
+      <label>Email<input type="email" name="email" required autocomplete="username" /></label>
+      <label>Contraseña<input type="password" name="password" required autocomplete="current-password" /></label>
+      <button class="btn btn-solid btn-block" type="submit">Entrar</button>
+      <p class="login-msg" id="loginMsg" role="alert"></p>
+      <div class="demo-note" id="demoNote" hidden>
+        <span><strong>Modo demo.</strong> Todavía no hay base de datos conectada. Los datos son de ejemplo y se guardan solo en este navegador.</span>
+        <button class="btn btn-ghost btn-block" type="button" id="demoBtn">Entrar a la demo</button>
+      </div>
+      <a class="login-back" href="../">← Volver a la página</a>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div id="app" class="app" hidden>
+    <header class="top">
+      <div class="logo"><span class="logo-top">CH<i class="dot"></i></span><span class="logo-motors">MOTORS.</span></div>
+      <nav class="tabs" role="tablist">
+        <button class="tab is-on" data-view="resumen">Resumen</button>
+        <button class="tab" data-view="autos">Autos</button>
+        <button class="tab" data-view="pendientes">Pendientes</button>
+      </nav>
+      <div class="top-right">
+        <span class="badge-demo" id="badgeDemo" hidden>Demo</span>
+        <button class="btn btn-small btn-ghost" id="logoutBtn">Salir</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Resumen -->
+      <section class="view" id="view-resumen">
+        <div class="view-head">
+          <h1>Resumen</h1>
+          <div class="seg" id="periodo">
+            <button data-p="mes" class="is-on">Este mes</button>
+            <button data-p="anio">Este año</button>
+            <button data-p="todo">Todo</button>
+          </div>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head"><h2>Ganancia por mes</h2></div>
+            <div id="chartMeses" class="bars"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Plata metida hoy</h2><span class="muted" id="stockCount"></span></div>
+            <div id="stockList" class="mini-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Autos -->
+      <section class="view" id="view-autos" hidden>
+        <div class="view-head">
+          <h1>Autos</h1>
+          <div class="head-actions">
+            <input type="search" id="buscar" placeholder="Buscar marca, modelo o patente" />
+            <button class="btn btn-ghost btn-small" id="exportBtn">Exportar Excel</button>
+            <button class="btn btn-solid btn-small" id="nuevoBtn">+ Nuevo auto</button>
+          </div>
+        </div>
+        <div class="chips" id="filtros">
+          <button data-f="todos" class="is-on">Todos</button>
+          <button data-f="preparacion">En preparación</button>
+          <button data-f="venta">En venta</button>
+          <button data-f="reservado">Reservado</button>
+          <button data-f="vendido">Vendido</button>
+          <button data-f="consignacion">Consignación</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="tablaAutos">
+            <thead><tr>
+              <th>Auto</th><th>Estado</th><th class="num">Compra</th><th class="num">Arreglos</th><th class="num">Falta</th><th class="num">Venta</th><th class="num">Ganancia</th><th class="num">Días</th>
+            </tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pendientes -->
+      <section class="view" id="view-pendientes" hidden>
+        <div class="view-head"><h1>Lo que falta hacer</h1><span class="muted" id="pendTotal"></span></div>
+        <div id="pendList" class="pend-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Ficha del auto -->
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer-bg" data-close></div>
+    <form class="drawer-panel" id="autoForm" novalidate>
+      <div class="drawer-head">
+        <h2 id="drawerTitle">Auto</h2>
+        <button type="button" class="x" data-close aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="calc" id="calc"></div>
+
+        <fieldset>
+          <legend>El auto</legend>
+          <div class="f3">
+            <label>Marca<input name="marca" required /></label>
+            <label>Modelo<input name="modelo" required /></label>
+            <label>Versión<input name="version" /></label>
+          </div>
+          <div class="f4">
+            <label>Año<input name="anio" type="number" inputmode="numeric" /></label>
+            <label>Km<input name="km" type="number" inputmode="numeric" /></label>
+            <label>Patente<input name="patente" /></label>
+            <label>Color<input name="color" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Negocio</legend>
+          <div class="f3">
+            <label>Tipo
+              <select name="tipo">
+                <option value="compra">Compra (es de CH)</option>
+                <option value="consignacion">Consignación</option>
+              </select>
+            </label>
+            <label>Estado
+              <select name="estado">
+                <option value="preparacion">En preparación</option>
+                <option value="venta">En venta</option>
+                <option value="reservado">Reservado</option>
+                <option value="vendido">Vendido</option>
+              </select>
+            </label>
+            <label>Fecha de ingreso<input name="fecha_ingreso" type="date" /></label>
+          </div>
+          <div class="f3 only-compra">
+            <label>Precio de compra (US$)<input name="precio_compra" type="number" inputmode="decimal" /></label>
+            <label>Se lo compramos a<input name="proveedor" placeholder="Nombre / agencia" /></label>
+            <span></span>
+          </div>
+          <div class="f3 only-consig">
+            <label>Dueño<input name="dueno" placeholder="Nombre" /></label>
+            <label>Teléfono del dueño<input name="dueno_tel" /></label>
+            <label>Comisión de CH (US$)<input name="comision" type="number" inputmode="decimal" /></label>
+          </div>
+          <div class="f3">
+            <label>Precio publicado (US$)<input name="precio_publicado" type="number" inputmode="decimal" /></label>
+            <label>Precio de venta (US$)<input name="precio_venta" type="number" inputmode="decimal" /></label>
+            <label>Fecha de venta<input name="fecha_venta" type="date" /></label>
+          </div>
+          <label class="only-vendido">Comprador<input name="comprador" placeholder="Nombre / teléfono" /></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Arreglos y gastos</legend>
+          <p class="hint">Tildá lo que ya se hizo. Lo que no está tildado queda como pendiente.</p>
+          <div id="trabajos" class="trabajos"></div>
+          <button type="button" class="btn btn-ghost btn-small" id="addTrabajo">+ Agregar arreglo o gasto</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>Notas</legend>
+          <textarea name="notas" rows="3" placeholder="Detalles, papeles, lo que haga falta recordar"></textarea>
+        </fieldset>
+      </div>
+
+      <div class="drawer-foot">
+        <button type="button" class="btn btn-danger btn-small" id="borrarBtn">Borrar</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn btn-solid">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
