@@ -36,8 +36,6 @@ img { display: block; max-width: 100%; }
 .il-c, .il-h { display: inline-block; opacity: 0; transform: translateY(35%); }
 .il-dot { display: inline-block; width: .2em; height: .2em; border-radius: 50%; background: var(--indigo); margin-left: .11em; transform: scale(0); }
 .il-motors { font-weight: 400; font-size: clamp(20px, 4.3vw, 60px); letter-spacing: .5em; margin-top: .25em; padding-left: .5em; opacity: 0; }
-.intro-skip { position: absolute; right: 24px; bottom: 22px; font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); padding: 10px; transition: color .3s; }
-.intro-skip:hover { color: var(--indigo); }
 
 /* ---------- Cursor ---------- */
 .cursor { position: fixed; left: 0; top: 0; z-index: 150; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--indigo); pointer-events: none; display: grid; place-items: center; transition: width .35s var(--ease-out), height .35s var(--ease-out), margin .35s var(--ease-out), background .3s, opacity .3s; opacity: 0; }
@@ -520,3 +518,39 @@ a.contact-card:hover span { color: rgba(255, 255, 255, .65); }
 @media (max-width: 1100px) { .nav { gap: 18px; font-size: 11px; } }
 @media (max-width: 980px) { .nav { display: none; } }
 @media (max-width: 760px) { .top-actions .js-whatsapp { display: none; } .btn-admin { padding: 0 12px; } }
+
+/* ===== v7: vitrina con las fotos originales + más liviana ===== */
+.stage-title { top: 13vh; left: clamp(20px, 5vw, 80px); right: auto; text-align: left; }
+.brand { padding-left: 0; }
+.model { font-size: clamp(56px, 13vw, 230px); }
+.model .ch { transition: transform .9s var(--ease-out), opacity .7s; }
+.car-wrap { left: auto; right: clamp(20px, 4vw, 64px); top: 25vh; bottom: 12vh; width: 56vw; transform: none; }
+.par, .cars { height: 100%; }
+.cars { aspect-ratio: auto; overflow: hidden; border-radius: 3px; background: #1b1b3a; box-shadow: 0 40px 80px -30px rgba(22, 22, 58, .45); }
+.car { contain: paint; }
+.car img { object-fit: cover; object-position: center 60%; display: block; }
+.car-shadow { display: none; }
+.cars::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(255, 255, 255, .18); pointer-events: none; z-index: 2; }
+.stage-info { left: clamp(20px, 5vw, 80px); right: auto; width: min(34vw, 460px); bottom: 21vh; align-items: flex-start; }
+.hero-claim { text-align: left; padding: 0; font-size: clamp(24px, 2.6vw, 38px); }
+.stage-info .tagline { justify-content: flex-start; text-align: left; }
+.stage-nav { right: auto; left: clamp(20px, 5vw, 80px); bottom: 8vh; }
+.socials { display: none; }
+.btn-ghost, .quote-form { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.btn-ghost { background: rgba(255, 255, 255, .55); }
+@media (max-width: 980px) {
+  .car-wrap { width: 54vw; }
+  .stage-info { width: 38vw; }
+}
+@media (max-width: 760px) {
+  .stage-title { top: 12vh; left: 18px; }
+  .model { font-size: clamp(48px, 17vw, 120px); }
+  .car-wrap { left: 16px; right: 16px; width: auto; top: 19vh; bottom: auto; height: 43vh; }
+  .stage-info { left: 18px; right: 18px; width: auto; bottom: 13vh; align-items: center; }
+  .hero-claim { text-align: center; font-size: 22px; }
+  .stage-nav { left: 0; right: 0; justify-content: center; bottom: 4vh; }
+}
+@media (hover: none) {
+  .topbar.scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(243, 243, 248, .97); }
+  .cursor { display: none; }
+}
