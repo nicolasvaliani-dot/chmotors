@@ -557,8 +557,8 @@
       const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
       requestAnimationFrame(raf);
       $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
-        const id = a.getAttribute("href");
-        if (id.length < 2) return;
+        const id = a.getAttribute("href") || "";
+        if (id.length < 2 || id[0] !== "#") return;
         const t = document.querySelector(id);
         if (!t) return;
         e.preventDefault();

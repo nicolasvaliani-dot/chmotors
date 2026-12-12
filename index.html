@@ -303,7 +303,10 @@
             <label class="f"><input name="anio" inputmode="numeric" placeholder=" " autocomplete="off"><span>Año</span></label>
             <label class="f"><input name="km" inputmode="numeric" placeholder=" " autocomplete="off"><span>Kilómetros</span></label>
           </div>
-          <label class="f"><input name="nombre" placeholder=" " autocomplete="given-name"><span>Tu nombre</span></label>
+          <div class="f-row">
+            <label class="f"><input name="nombre" placeholder=" " autocomplete="given-name"><span>Tu nombre</span></label>
+            <label class="f"><input name="telefono" type="tel" inputmode="tel" placeholder=" " autocomplete="tel"><span>Tu WhatsApp (opcional)</span></label>
+          </div>
           <a class="btn btn-solid btn-block js-quote" href="#" target="_blank" rel="noopener"><span>Enviar por WhatsApp</span><i class="btn-arrow">→</i></a>
           <p class="f-note">Se abre WhatsApp con tu mensaje listo para enviar.</p>
         </form>
@@ -348,6 +351,8 @@
 
   <script src="js/vendor/lenis.min.js"></script>
   <script src="js/config.js"></script>
+  <script src="admin/js/config.js"></script>
+  <script src="admin/js/consultas-web.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
