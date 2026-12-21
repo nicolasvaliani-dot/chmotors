@@ -100,25 +100,6 @@
   });
   show(0);
 
-  /* ---- Antes / después ---- */
-  const ba = $(".ba", root), range = $(".ba-range", root);
-  const setBA = v => ba.style.setProperty("--pos", v + "%");
-  range.addEventListener("input", () => setBA(range.value));
-  // pequeña demostración al aparecer
-  new IntersectionObserver(([en], io) => {
-    if (!en.isIntersecting) return;
-    io.disconnect();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t0 = performance.now();
-    const step = t => {
-      const k = Math.min(1, (t - t0) / 2200);
-      const v = 50 + Math.sin(k * Math.PI * 2) * 28 * (1 - k);
-      range.value = v; setBA(v);
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, { threshold: .5 }).observe(ba);
-
   /* ---- Carrusel de productos ---- */
   const track = $(".dt-track");
   const card = (p, i) => `<article class="dt-card"><div class="dt-bottle">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : envase(p, i)}</div><p class="dt-brand">${esc(p.marca)}</p><h4>${esc(p.nombre)}</h4><p class="dt-use">${esc(p.uso)}</p></article>`;
