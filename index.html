@@ -46,6 +46,7 @@
       <a href="#servicios">Servicios</a>
       <a href="#como">Consignación</a>
       <a href="#salon">Salón</a>
+      <a href="#detailing">Detailing</a>
       <a href="#vendidos">Vendidos</a>
       <a href="#contacto">Contacto</a>
       <a href="admin/" class="nav-admin">Administración</a>
@@ -109,7 +110,7 @@
     <section class="stats" aria-label="CH en números">
       <div class="stat" data-reveal><span class="stat-n" data-count="131000" data-prefix="+">0</span><span class="stat-l">vistas en nuestras últimas 3 subastas</span></div>
       <div class="stat" data-reveal><span class="stat-n" data-count="2400" data-prefix="+">0</span><span class="stat-l">seguidores en Instagram</span></div>
-      <div class="stat" data-reveal><span class="stat-n" data-count="10">0</span><span class="stat-l">lugares de exposición en Olivos</span></div>
+      <div class="stat" data-reveal><span class="stat-n" data-count="20">0</span><span class="stat-l">lugares de exposición en Olivos</span></div>
       <div class="stat" data-reveal><span class="stat-n" data-count="8">0</span><span class="stat-l">autos vendidos en los últimos meses</span></div>
     </section>
 
@@ -214,47 +215,45 @@
     </section>
 
     <!-- Salón Olivos -->
-    <section id="salon" class="section salon">
+    <section id="salon" class="section salon salon-v2">
       <div class="salon-text">
         <p class="eyebrow">Nuestro salón</p>
         <h2 data-split>Olivos<i class="h-dot"></i></h2>
         <p class="lead" data-reveal>Un espacio pensado para que cada auto se vea como se merece.</p>
-        <ul class="salon-list">
-          <li data-reveal data-zone="spots"><span class="salon-n">10</span><span>autos en exposición permanente</span></li>
-          <li data-reveal data-zone="detailing"><span class="salon-n">01</span><span>área de detailing con luz profesional</span></li>
-          <li data-reveal data-zone="foto"><span class="salon-n">01</span><span>spot de fotos para producir cada unidad</span></li>
-          <li data-reveal data-zone="rotonda"><span class="salon-n">Ø13</span><span>metros de rotonda para maniobrar sin apuro</span></li>
-        </ul>
       </div>
-      <div class="plan" data-reveal role="img" aria-label="Plano del salón de Olivos">
-        <svg viewBox="0 0 380 560" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(46,45,116,.06)" stroke-width="1"/></pattern>
-            <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(46,45,116,.35)" stroke-width="2"/></pattern>
-          </defs>
-          <rect width="380" height="560" fill="url(#grid)"/>
-          <path class="plan-wall" d="M20 140 L20 540 M20 140 L120 30 L360 30 L360 540 M140 540 L260 540"/>
-          <g class="z z-rotonda"><circle cx="195" cy="155" r="105" class="plan-dash"/><circle cx="195" cy="155" r="26" class="plan-fill"/><text x="195" y="88" class="plan-t">ROTONDA</text></g>
-          <g class="z z-oficina"><rect x="28" y="160" width="56" height="125" class="plan-dash"/><text x="56" y="225" class="plan-t" transform="rotate(-90 56 225)">OFICINA</text></g>
-          <g class="z z-foto"><rect x="148" y="320" width="86" height="80" class="plan-soft"/><text x="191" y="365" class="plan-t">SPOT FOTOS</text></g>
-          <g class="z z-spots">
-            <g class="spot" style="--i:0"><rect x="30" y="300" width="90" height="36" rx="6"/></g>
-            <g class="spot" style="--i:1"><rect x="30" y="342" width="90" height="36" rx="6"/></g>
-            <g class="spot" style="--i:2"><rect x="30" y="384" width="90" height="36" rx="6"/></g>
-            <g class="spot" style="--i:3"><rect x="30" y="426" width="90" height="36" rx="6"/></g>
-            <g class="spot" style="--i:4"><rect x="30" y="468" width="90" height="36" rx="6"/></g>
-            <g class="spot" style="--i:5"><rect x="30" y="510" width="90" height="24" rx="6"/></g>
-            <g class="spot" style="--i:6"><rect x="262" y="300" width="90" height="36" rx="6"/></g>
-            <g class="spot" style="--i:7"><rect x="262" y="342" width="90" height="36" rx="6"/></g>
-            <g class="spot" style="--i:8"><rect x="262" y="384" width="90" height="36" rx="6"/></g>
-            <g class="spot" style="--i:9"><rect x="262" y="426" width="90" height="36" rx="6"/></g>
-          </g>
-          <g class="z z-detailing"><rect x="262" y="470" width="90" height="64" fill="url(#hatch)" class="plan-line"/><text x="307" y="506" class="plan-t strong">DETAILING</text></g>
-          <path class="plan-arrow" d="M170 520 V430 M212 430 V520"/>
-          <text x="200" y="556" class="plan-t">PORTÓN</text>
-        </svg>
+      <ul class="salon-list">
+        <li data-reveal><span class="salon-n">20</span><span>autos en exposición permanente</span></li>
+        <li data-reveal><span class="salon-n">01</span><span>área de detailing con luz profesional</span></li>
+        <li data-reveal><span class="salon-n">01</span><span>fotógrafo profesional para producir cada unidad</span></li>
+      </ul>
+    </section>
+
+    <!-- Detailing -->
+    <section id="detailing" class="section detailing">
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">Detailing CH</p>
+          <h2 data-split>Como recién salido de fábrica<i class="h-dot"></i></h2>
+        </div>
+        <p class="lead" data-reveal>Los mismos tratamientos y productos profesionales que usamos para preparar cada auto que vendemos, ahora para el tuyo.</p>
+      </div>
+      <figure class="ba" data-reveal style="--pos:50%">
+        <img class="ba-after" src="assets/detailing/despues.webp" alt="BMW rojo con la pintura pulida y brillante" loading="lazy" width="1198" height="600">
+        <img class="ba-before" src="assets/detailing/antes.webp" alt="El mismo BMW con la pintura opaca y con marcas" loading="lazy" width="1198" height="600">
+        <span class="ba-line" aria-hidden="true"><i>‹ ›</i></span>
+        <span class="ba-tag ba-tag-l">Antes</span><span class="ba-tag ba-tag-r">Después</span>
+        <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Deslizá para comparar antes y después">
+        <figcaption>Simulación ilustrativa</figcaption>
+      </figure>
+      <div class="dt-services">
+        <div class="dt-tabs" role="tablist" aria-label="Servicios de detailing"></div>
+        <div class="dt-panel" id="dt-panel" role="tabpanel" aria-live="polite"></div>
       </div>
     </section>
+    <div class="dt-products" aria-label="Productos que usamos">
+      <p class="eyebrow">Los productos que usamos</p>
+      <div class="dt-viewport"><div class="dt-track"></div></div>
+    </div>
 
     <!-- Vendidos -->
     <section id="vendidos" class="section">
@@ -277,7 +276,7 @@
       <div class="quote-inner">
         <div data-reveal>
           <p class="eyebrow light">Cotizá en un minuto</p>
-          <p class="scarce"><i></i>Salón para 10 autos en Olivos</p>
+          <p class="scarce"><i></i>Salón para 20 autos en Olivos</p>
           <h2 data-split>¿Cuánto vale tu auto?</h2>
           <p class="quote-text">Contanos qué auto tenés y te preparamos una propuesta de compra o consignación.</p>
         </div>
@@ -348,5 +347,6 @@
   <script src="js/studio.js"></script>
   <script src="js/bonnet.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/detailing.js"></script>
 </body>
 </html>
