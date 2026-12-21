@@ -100,33 +100,38 @@
   });
   show(0);
 
-  /* ---- Carrusel de fotos del box (se duplica para que gire sin cortes) ---- */
+  /* ---- Carrusel de fotos del box: avanza de a una, la del medio se agranda y se anima ---- */
   const boxTrack = $(".dt-box-track");
   if (boxTrack) {
-    Array.from(boxTrack.children).forEach(f => {
-      const c = f.cloneNode(true);
-      c.setAttribute("aria-hidden", "true");
-      boxTrack.appendChild(c);
-    });
-    /* La foto que pasa por el medio se agranda */
     const vp = boxTrack.parentElement;
+    const base = Array.from(boxTrack.children), N = base.length;
+    // tres copias para que gire sin cortes
+    [1, 2].forEach(() => base.forEach(f => { const c = f.cloneNode(true); c.setAttribute("aria-hidden", "true"); boxTrack.appendChild(c); }));
+    base.forEach(f => { const c = f.cloneNode(true); c.setAttribute("aria-hidden", "true"); boxTrack.insertBefore(c, boxTrack.firstChild); });
     const slides = Array.from(boxTrack.children);
-    let visible = false;
-    new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) requestAnimationFrame(zoom); }).observe(vp);
-    function zoom() {
-      if (!visible) return;
-      const r = vp.getBoundingClientRect(), mid = r.left + r.width / 2, reach = slides[0].offsetWidth * 1.15;
-      slides.forEach(sl => {
-        const b = sl.getBoundingClientRect();
-        const d = Math.abs(b.left + b.width / 2 - mid);
-        const k = Math.max(0, 1 - d / reach);
-        const e = k * k * (3 - 2 * k);
-        sl.style.transform = `scale(${(0.9 + 0.28 * e).toFixed(3)})`;
-        sl.style.opacity = (0.55 + 0.45 * e).toFixed(2);
-        sl.style.zIndex = Math.round(e * 10);
-      });
-      requestAnimationFrame(zoom);
+    let i = N, timer = null, visible = false;
+    const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function go(idx, anim) {
+      i = idx;
+      const s = slides[i];
+      const x = vp.clientWidth / 2 - (s.offsetLeft + s.offsetWidth / 2);
+      boxTrack.style.transition = anim ? "transform .9s cubic-bezier(.65,0,.35,1)" : "none";
+      boxTrack.style.transform = `translate3d(${x}px,0,0)`;
+      slides.forEach((el, k) => el.classList.toggle("on", k === i));
     }
+    boxTrack.addEventListener("transitionend", e => {
+      if (e.target !== boxTrack) return;
+      if (i >= 2 * N) go(i - N, false);
+    });
+    function tick() { go(i + 1, true); }
+    function play() { clearInterval(timer); if (!quiet && visible) timer = setInterval(tick, 3400); }
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; visible ? play() : clearInterval(timer); }).observe(vp);
+    vp.addEventListener("mouseenter", () => clearInterval(timer));
+    vp.addEventListener("mouseleave", play);
+    slides.forEach((el, k) => el.addEventListener("click", () => { if (k !== i) { go(k, true); play(); } }));
+    addEventListener("resize", () => go(i, false));
+    addEventListener("load", () => go(i, false));
+    go(i, false);
   }
 
   /* ---- Carrusel de productos ---- */
