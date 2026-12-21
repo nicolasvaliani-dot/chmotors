@@ -100,6 +100,16 @@
   });
   show(0);
 
+  /* ---- Carrusel de fotos del box (se duplica para que gire sin cortes) ---- */
+  const boxTrack = $(".dt-box-track");
+  if (boxTrack) {
+    Array.from(boxTrack.children).forEach(f => {
+      const c = f.cloneNode(true);
+      c.setAttribute("aria-hidden", "true");
+      boxTrack.appendChild(c);
+    });
+  }
+
   /* ---- Carrusel de productos ---- */
   const track = $(".dt-track");
   const card = (p, i) => `<article class="dt-card"><div class="dt-bottle">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : envase(p, i)}</div><p class="dt-brand">${esc(p.marca)}</p><h4>${esc(p.nombre)}</h4><p class="dt-use">${esc(p.uso)}</p></article>`;
