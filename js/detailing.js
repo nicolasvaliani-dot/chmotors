@@ -45,17 +45,17 @@
 
   // forma: spray | botella | bidon | lata | pomo
   const PRODUCTOS = [
-    { marca: "Koch Chemie", nombre: "Green Star", uso: "Limpiador universal", forma: "bidon", color: "#6fae3b" },
-    { marca: "Koch Chemie", nombre: "Shampoo GSF", uso: "Espuma para el prelavado", forma: "bidon", color: "#e84a8a" },
-    { marca: "Soft99", nombre: "Fusso Coat", uso: "Cera de protección", forma: "lata", color: "#1d1d2b" },
-    { marca: "Koch Chemie", nombre: "Cockpit", uso: "Acondicionador de interior", forma: "spray", color: "#3d7ad6" },
-    { marca: "Menzerna", nombre: "3 en 1", uso: "Pulido y sellado en un paso", forma: "botella", color: "#2a6fd6" },
-    { marca: "Menzerna", nombre: "Compound", uso: "Corta rayas y marcas", forma: "botella", color: "#d8343a" },
-    { marca: "Menzerna", nombre: "Polish", uso: "Refina la pintura", forma: "botella", color: "#f29a1f" },
-    { marca: "Menzerna", nombre: "Finish", uso: "Brillo espejo", forma: "botella", color: "#47a85a" },
-    { marca: "Vonixx", nombre: "Native", uso: "Sellador de pintura", forma: "pomo", color: "#c9a24a" },
-    { marca: "Vonixx", nombre: "Sellador acrílico", uso: "Protección duradera", forma: "spray", color: "#8a6cd8" },
-    { marca: "Koch Chemie", nombre: "Polímero", uso: "Restauración de ópticas", forma: "botella", color: "#20a3a0" }
+    { marca: "Koch Chemie", nombre: "Green Star", foto: "assets/productos/greenstar.webp", uso: "Limpiador universal", forma: "bidon", color: "#6fae3b" },
+    { marca: "Koch Chemie", nombre: "Shampoo GSF", foto: "assets/productos/gsf.webp", uso: "Espuma para el prelavado", forma: "bidon", color: "#e84a8a" },
+    { marca: "Soft99", nombre: "Fusso Coat", foto: "assets/productos/fusso.webp", uso: "Cera de protección", forma: "lata", color: "#1d1d2b" },
+    { marca: "Koch Chemie", nombre: "Cockpit", foto: "assets/productos/cockpit.webp", uso: "Acondicionador de interior", forma: "spray", color: "#3d7ad6" },
+    { marca: "Menzerna", nombre: "3 en 1", foto: "assets/productos/m3en1.webp", uso: "Pulido y sellado en un paso", forma: "botella", color: "#2a6fd6" },
+    { marca: "Menzerna", nombre: "Compound", foto: "assets/productos/compound.webp", uso: "Corta rayas y marcas", forma: "botella", color: "#d8343a" },
+    { marca: "Menzerna", nombre: "Polish", foto: "assets/productos/polish.webp", uso: "Refina la pintura", forma: "botella", color: "#f29a1f" },
+    { marca: "Menzerna", nombre: "Finish", foto: "assets/productos/finish.webp", uso: "Brillo espejo", forma: "botella", color: "#47a85a" },
+    { marca: "Vonixx", nombre: "Native", foto: "assets/productos/native.webp", uso: "Sellador de pintura", forma: "pomo", color: "#c9a24a" },
+    { marca: "Vonixx", nombre: "Sellador acrílico", foto: "assets/productos/hydrox.webp", uso: "Protección duradera", forma: "spray", color: "#8a6cd8" },
+    { marca: "Koch Chemie", nombre: "Polímero", foto: "assets/productos/optica.webp", uso: "Restauración de ópticas", forma: "botella", color: "#20a3a0" }
   ];
 
   function envase(p, i) {
@@ -112,7 +112,7 @@
 
   /* ---- Carrusel de productos ---- */
   const track = $(".dt-track");
-  const card = (p, i) => `<article class="dt-card"><div class="dt-bottle">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : envase(p, i)}</div><p class="dt-brand">${esc(p.marca)}</p><h4>${esc(p.nombre)}</h4><p class="dt-use">${esc(p.uso)}</p></article>`;
+  const card = (p, i) => `<article class="dt-card"><div class="dt-bottle">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy"><i class="dt-shine" aria-hidden="true"></i>` : envase(p, i)}</div><p class="dt-brand">${esc(p.marca)}</p><h4>${esc(p.nombre)}</h4><p class="dt-use">${esc(p.uso)}</p></article>`;
   const once = PRODUCTOS.map(card).join("");
   track.innerHTML = once + PRODUCTOS.map((p, i) => card(p, i + 100)).join("");
   $$(".dt-card", track).slice(PRODUCTOS.length).forEach(c => c.setAttribute("aria-hidden", "true"));
