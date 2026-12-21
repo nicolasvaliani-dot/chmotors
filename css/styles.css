@@ -1079,13 +1079,13 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .dt-track{display:flex;gap:18px;width:max-content;animation:dt-roll 48s linear infinite;padding:6px 0 16px}
 .dt-viewport:hover .dt-track{animation-play-state:paused}
 @keyframes dt-roll{to{transform:translateX(calc(-50% - 9px))}}
-.dt-card{width:210px;flex:none;background:#fff;border:1px solid rgba(46,45,116,.08);border-radius:14px;padding:18px 18px 20px;transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}
+.dt-card{width:250px;flex:none;background:#fff;border:1px solid rgba(46,45,116,.08);border-radius:14px;padding:18px 18px 20px;transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}
 .dt-card:hover{transform:translateY(-8px);box-shadow:0 22px 40px -22px rgba(27,29,64,.35)}
-.dt-bottle{height:170px;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 70%,#eef0f8,#fff 70%);border-radius:10px;margin-bottom:14px}
+.dt-bottle{height:240px;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 70%,#eef0f8,#fff 70%);border-radius:10px;margin-bottom:14px}
 .dt-bottle svg{height:150px;width:auto;transition:transform .6s cubic-bezier(.16,1,.3,1)}
 .dt-card:hover .dt-bottle svg{transform:rotate(-4deg) scale(1.05)}
 .dt-bottle{position:relative;overflow:hidden}
-.dt-bottle img{max-height:150px;max-width:86%;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(27,29,64,.22));transition:transform .7s cubic-bezier(.16,1,.3,1);animation:dt-float 5s ease-in-out infinite}
+.dt-bottle img{max-height:210px;max-width:90%;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(27,29,64,.22));transition:transform .7s cubic-bezier(.16,1,.3,1);animation:dt-float 5s ease-in-out infinite}
 .dt-card:nth-child(2n) .dt-bottle img{animation-delay:-2.5s}
 .dt-card:hover .dt-bottle img{transform:translateY(-6px) rotate(-3deg) scale(1.06)}
 .dt-bottle::after{content:"";position:absolute;left:22%;right:22%;bottom:10px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(27,29,64,.18),transparent);z-index:0}
@@ -1106,7 +1106,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .dt-tabs::-webkit-scrollbar{display:none}
   .dt-tabs button{flex:none;border:1px solid rgba(46,45,116,.18);border-radius:3px;padding:10px 14px;font-size:14px;gap:8px}
   .dt-tabs button[aria-selected=true]{padding-left:14px;box-shadow:none;background:var(--indigo);color:#fff;border-color:var(--indigo)}
-  .dt-card{width:170px}.dt-bottle{height:140px}.dt-bottle svg{height:124px}
+  .dt-card{width:205px}.dt-bottle{height:200px}.dt-bottle img{max-height:175px}.dt-bottle svg{height:124px}
 }
 @media(prefers-reduced-motion:reduce){.dt-bottle img{animation:none}.dt-track{animation:none}.dt-viewport{overflow-x:auto}}
 .salon-v2 .salon-list li,.salon-v2 .salon-list li:hover{border-bottom:0;align-items:flex-start}
