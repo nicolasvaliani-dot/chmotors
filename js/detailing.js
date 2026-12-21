@@ -108,6 +108,25 @@
       c.setAttribute("aria-hidden", "true");
       boxTrack.appendChild(c);
     });
+    /* La foto que pasa por el medio se agranda */
+    const vp = boxTrack.parentElement;
+    const slides = Array.from(boxTrack.children);
+    let visible = false;
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) requestAnimationFrame(zoom); }).observe(vp);
+    function zoom() {
+      if (!visible) return;
+      const r = vp.getBoundingClientRect(), mid = r.left + r.width / 2, reach = slides[0].offsetWidth * 1.15;
+      slides.forEach(sl => {
+        const b = sl.getBoundingClientRect();
+        const d = Math.abs(b.left + b.width / 2 - mid);
+        const k = Math.max(0, 1 - d / reach);
+        const e = k * k * (3 - 2 * k);
+        sl.style.transform = `scale(${(0.9 + 0.28 * e).toFixed(3)})`;
+        sl.style.opacity = (0.55 + 0.45 * e).toFixed(2);
+        sl.style.zIndex = Math.round(e * 10);
+      });
+      requestAnimationFrame(zoom);
+    }
   }
 
   /* ---- Carrusel de productos ---- */
